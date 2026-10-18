@@ -15,7 +15,7 @@ _sites: $(patsubst source/%.asciidoc,_posts/%.html,$(SOURCE))
 	jekyll build
 
 _sites_safe: $(patsubst source/%.asciidoc,_posts/%.html,$(SOURCE))
-	jekyll --safe build
+	jekyll build --safe
 
 publish: _sites_safe
 	rsync --delete -ae ssh _site/ kghost.info:/srv/www/jekyll
