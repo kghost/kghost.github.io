@@ -1,0 +1,478 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING） </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>20 August 2012</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>Linux是一个多任务操作系统，可以方便的在一个控制台（或shell）下同时执行多条命令，达到这样的目标并不是一件容易的事情。本文帮助理解下面几个跟控制台有关的概念：tty/pty，control terminal，session，process group，signal；并设计实现一个多任务控制程序</p>
+</blockquote>
+<h2><a name="_bash_的多任务支持"></a>bash 的多任务支持</h2>
+<p>熟悉Linux的同学都知道，bash支持同时跑多个任务，下面先简单演示一下 bash 的多任务。首先，运行一个 cat 命令，然后通过 Ctrl+Z 中断这个 cat 回到 bash：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ cat
+<font color="#990000">^</font>Z
+<font color="#990000">[</font><font color="#993399">1</font><font color="#990000">]+</font>  Stopped                 cat</tt></pre></td></tr></table>
+<p>然后，我们可以再运行一个 cat 任务，这回让 cat 干点活，继续用 Ctrl+Z 中断：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ cat /dev/urandom <font color="#990000">&gt;</font> /dev/null
+<font color="#990000">^</font>Z
+<font color="#990000">[</font><font color="#993399">2</font><font color="#990000">]+</font>  Stopped                 cat /dev/urandom <font color="#990000">&gt;</font> /dev/null</tt></pre></td></tr></table>
+<p>这样我们就有了两个 cat 任务在后台，通过 bash 内置的 jobs 命令可以查看后台的任务：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ <b><font color="#0000FF">jobs</font></b>
+<font color="#990000">[</font><font color="#993399">1</font><font color="#990000">]</font>-  Stopped                 cat
+<font color="#990000">[</font><font color="#993399">2</font><font color="#990000">]+</font>  Stopped                 cat /dev/urandom <font color="#990000">&gt;</font> /dev/null</tt></pre></td></tr></table>
+<p>大家可以看到，这两条命令都处于 Stopped 状态，现在我们通过 bg 命令让第二个 cat 在后台运行：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ <b><font color="#0000FF">bg</font></b> <font color="#993399">2</font>
+<font color="#990000">[</font><font color="#993399">2</font><font color="#990000">]+</font> cat /dev/urandom <font color="#990000">&gt;</font> /dev/null <font color="#990000">&amp;</font>
+$ <b><font color="#0000FF">jobs</font></b>
+<font color="#990000">[</font><font color="#993399">1</font><font color="#990000">]+</font>  Stopped                 cat
+<font color="#990000">[</font><font color="#993399">2</font><font color="#990000">]</font>-  Running                 cat /dev/urandom <font color="#990000">&gt;</font> /dev/null <font color="#990000">&amp;</font></tt></pre></td></tr></table>
+<p>这时可以看到，第二个 cat 变成蓝 Running 状态，同时我机器的 CPU 温度也飚上来了。我们还可以通过 fg 命令让第一个 cat 到前台执行：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ <b><font color="#0000FF">fg</font></b> <font color="#993399">1</font>
+cat</tt></pre></td></tr></table>
+<p>现在这个 cat 又恢复到等待我的输入的状态了。这样看来，好像 multi-tasking 是一件非常简单的事情，那么请尝试回答下面几个问题：</p>
+<pre><code>Q1. 如何中断/继续程序的运行？</code></pre>
+<pre><code>Q2. 如何防止后台运行的程序互相抢夺控制台输入？</code></pre>
+<h2><a name="_tty_signal_转换"></a>TTY - signal 转换</h2>
+<p>首先，回答第一个问题</p>
+<pre><code>Q1. 如何中断/继续程序的运行？</code></pre>
+<p>很简单，通过两个 signal 就可以控制程序中断/运行：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ man <font color="#993399">7</font> signal
+       <font color="#990000">...</font>
+       SIGCONT   <font color="#993399">19</font><font color="#990000">,</font><font color="#993399">18</font><font color="#990000">,</font><font color="#993399">25</font>    Cont    Continue <b><font color="#0000FF">if</font></b> stopped
+       SIGSTOP   <font color="#993399">17</font><font color="#990000">,</font><font color="#993399">19</font><font color="#990000">,</font><font color="#993399">23</font>    Stop    Stop process
+       <font color="#990000">...</font></tt></pre></td></tr></table>
+<p>于是某同学就在 bash 的代码里面找关于这两个 signal 的代码，但是他只找到了 fg/bg 命令给程序发送了 SIGCONT，没有找到关于 SIGSTOP 的代码，于是有了下面的问题：</p>
+<pre><code>Q1.1: 什么程序给 cat 发送了 SIGSTOP 信号？</code></pre>
+<p>通过本小节标题也可以看出，signal 其实是 TTY 发送的：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ stty -a
+speed <font color="#993399">38400</font> baud<font color="#990000">;</font> rows <font color="#993399">51</font><font color="#990000">;</font> columns <font color="#993399">185</font><font color="#990000">;</font> line <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font>
+<font color="#990000">....</font> susp <font color="#990000">=</font> <font color="#990000">^</font>Z<font color="#990000">;</font> <font color="#990000">....</font>
+<font color="#990000">....</font>
+<font color="#990000">....</font></tt></pre></td></tr></table>
+<p>看到了里面的 susp = ^Z 了么，这个设置的意思就是一旦 TTY 收到了 Ctrl-Z 就会把其转换成 SIGSTOP 信号？同理我们可以设置 Ctrl-N 为挂起的快捷键</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ stty susp <font color="#990000">^</font>N
+$ cat
+<font color="#990000">^</font>N
+<font color="#990000">[</font><font color="#993399">1</font><font color="#990000">]+</font>  Stopped                 cat</tt></pre></td></tr></table>
+<p>由于所有的信号都是 tty 控制的，我们也可以修改 Ctrl-C/S/Q 等所有信号快捷键的行为，那么这里又有了下面这个问题：</p>
+<pre><code>Q3. 哪些程序会收到 TTY 来的信号？如果当前 TTY 来的信号所有程序都能收到，那么 Ctrl-C 会不会连后台程序一起杀掉？</code></pre>
+<p>这个问题先卖个关子，下面介绍一下process group。</p>
+<h2><a name="_process_group"></a>process group</h2>
+<p>这里先启动一些进程：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ google-chrome <font color="#990000">&amp;</font>
+<font color="#990000">[</font><font color="#993399">1</font><font color="#990000">]</font> <font color="#993399">26077</font>
+$ cat <font color="#990000">|</font> cat
+</tt></pre></td></tr></table>
+<p>我在这个 bash session 里面启动了3个进程，一个 google-chrome，两个 cat。chrome 又继续启动了很多进程。为了方便理解画张图，理清 TTY，session 与 process group 之间的关系：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>              ┌─────────────────────────────────────┐
+              │ Session                             │
+┌─────┐  One  │  ┌────────────────────────────────┐ │
+│ TTY │&lt;──on─&gt;│  │ Process group                  │ │
+└─────┘  One  │  │   bash                         │ │
+              │  └────────────────────────────────┘ │
+              │  ┌────────────────────────────────┐ │
+              │  │ Active process group           │ │
+              │  │   cat                          │ │
+              │  │   cat                          │ │
+              │  └────────────────────────────────┘ │
+              │  ┌────────────────────────────────┐ │
+              │  │ process group                  │ │
+              │  │   /opt/google/chrome/chrome    │ │
+              │  │    \_ /opt/google/chrome/chrome│ │
+              │  │    \_ /opt/google/chrome/chrome│ │
+              │  │    \_ /opt/google/chrome/chrome│ │
+              │  └────────────────────────────────┘ │
+              └─────────────────────────────────────┘</code></pre>
+</td></tr></table>
+<p>每个 TTY 对应一个 session，session 是由 login (ssh/getty/&#8230;) 程序创建的，bash 仅仅是继承了这个 session。每个 session 里面有若干个 process group，每当 bash 创建（fork）一个进程的时候，在运行程序（exec*）前，都会为这个进程创建一个新的 process group。每个 process group 中只有一个 group 处于 active 状态，由 bash 控制哪个进程处于 active 状态。每个 process group 里面有若干个进程。为什么要这样设计，且听我慢慢道来。大家是否还记得前面留下的两个悬而未决的问题：</p>
+<pre><code>Q2. 如何防止后台运行的程序互相抢夺控制台输入？
+Q3. 哪些程序会收到 TTY 来的信号？如果当前 TTY 来的信号所有程序都能收到，那么 Ctrl-C 会不会连后台程序一起杀掉？</code></pre>
+<p>有了 process group 的概念，回答这两个问题就非常简单了，只有处于 Active 内的进程能够获取控制台输入，并且 signal 只发送给 Active 内的进程。当有后台运行的进程想要读取控制台的时候（比如后台运行一个 cat），tty 会向其发送 SIGSTOP 信号，挂起此程序，你会发现，企图让 cat 后台运行是不可能的。当用户按下 Ctrl-C 或者 Ctrl-Z 的时候，只有前台的进程会收到相应的信号，并执行相应的操作。由于 bash 的特殊设计，用户是无法让两个程序同时读取控制台的，如果有人实在无聊，写了个程序 fork 出几个前台进程读取控制台（比如笔者），还是会出现抢占的现象：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#009900">int</font> <b><font color="#000000">main</font></b><font color="#990000">()</font> <font color="#FF0000">{</font>
+        <b><font color="#0000FF">if</font></b> <font color="#990000">(</font><b><font color="#000000">fork</font></b><font color="#990000">())</font>
+                <b><font color="#000000">execlp</font></b><font color="#990000">(</font><font color="#FF0000">"awk"</font><font color="#990000">,</font> <font color="#FF0000">"awk"</font><font color="#990000">,</font> <font color="#FF0000">"{ print </font><font color="#CC33CC">\"</font><font color="#FF0000">parent:</font><font color="#CC33CC">\"</font><font color="#FF0000"> $0 }"</font><font color="#990000">,</font> <font color="#993399">0</font><font color="#990000">);</font>
+        <b><font color="#0000FF">else</font></b>
+                <b><font color="#000000">execlp</font></b><font color="#990000">(</font><font color="#FF0000">"awk"</font><font color="#990000">,</font> <font color="#FF0000">"awk"</font><font color="#990000">,</font> <font color="#FF0000">"{ print </font><font color="#CC33CC">\"</font><font color="#FF0000">child:</font><font color="#CC33CC">\"</font><font color="#FF0000"> $0 }"</font><font color="#990000">,</font> <font color="#993399">0</font><font color="#990000">);</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>用户的输入会随机传给 parent 或者 child，并且结果是不可预测的。</p>
+<h2><a name="_多任务控制的实现"></a>多任务控制的实现</h2>
+<p>前面介绍的多任务控制的原理，下面我们设计一个多任务控制程序，实现和 bash 一样的功能：</p>
+<ul>
+<li>
+<p>
+在前台有任务执行的时候等待
+</p>
+</li>
+</ul>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>set processGroups
+
+<font color="#009900">int</font> <b><font color="#000000">startCommand</font></b><font color="#990000">(</font><font color="#009900">char</font> <font color="#990000">*</font>cmd<font color="#990000">)</font> <font color="#FF0000">{</font>
+  <font color="#009900">int</font> pid <font color="#990000">=</font> <b><font color="#000000">fork</font></b><font color="#990000">();</font>
+  <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>pid<font color="#990000">)</font> <font color="#FF0000">{</font>
+    <font color="#009900">int</font> <font color="#990000">=</font> <b><font color="#000000">waitpid</font></b><font color="#990000">(</font>pid<font color="#990000">);</font> <i><font color="#9A1900">// 等待命令返回（结束或者挂起）</font></i>
+    <b><font color="#0000FF">return</font></b> status<font color="#990000">;</font>
+  <font color="#FF0000">}</font> <b><font color="#0000FF">else</font></b> <font color="#FF0000">{</font>
+    <font color="#009900">int</font> mypid <font color="#990000">=</font> <b><font color="#000000">getpid</font></b><font color="#990000">()</font>
+    pgid <font color="#990000">=</font> <b><font color="#000000">setpgid</font></b><font color="#990000">();</font> <i><font color="#9A1900">// 建立新的 process group</font></i>
+    <b><font color="#000000">tcsetpgrp</font></b><font color="#990000">(</font>pgid<font color="#990000">);</font> <i><font color="#9A1900">// 设置当前 group 为 active</font></i>
+    processGroups<font color="#990000">.</font><b><font color="#000000">add</font></b><font color="#990000">(</font>mypid<font color="#990000">)</font>
+    <b><font color="#000000">exec</font></b><font color="#990000">(</font>cmd<font color="#990000">);</font> <i><font color="#9A1900">// 运行命令</font></i>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<ul>
+<li>
+<p>
+可以随时挂起前台执行的任务
+</p>
+</li>
+</ul>
+<p>挂起程序完全由 tty 完成，只需要在 waitpid 后面检查前台程序是结束了，还是被挂起了，如果是挂起了，需要把控制台输入权限返还给 bash：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#990000">...</font>
+<b><font color="#0000FF">switch</font></b><font color="#990000">(</font><b><font color="#000000">startCommand</font></b><font color="#990000">(</font>cmd<font color="#990000">))</font> <font color="#FF0000">{</font>
+<b><font color="#0000FF">case</font></b> exit<font color="#990000">:</font>
+  processGroups<font color="#990000">.</font><b><font color="#000000">remove</font></b><font color="#990000">(</font>pid<font color="#990000">);</font>
+  <b><font color="#0000FF">break</font></b><font color="#990000">;</font>
+<b><font color="#0000FF">case</font></b> suspend<font color="#990000">:</font>
+  <b><font color="#0000FF">break</font></b><font color="#990000">;</font> <i><font color="#9A1900">// do nothing</font></i>
+<font color="#FF0000">}</font>
+<b><font color="#000000">tcsetpgrp</font></b><font color="#990000">(</font><b><font color="#000000">getpgid</font></b><font color="#990000">());</font> <i><font color="#9A1900">// 拿回 active process group</font></i></tt></pre></td></tr></table>
+<ul>
+<li>
+<p>
+bg 命令切换后台执行任务
+</p>
+</li>
+</ul>
+<p>只需要向程序发送 SIGCONT 信号：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#009900">void</font> <b><font color="#000000">bg</font></b><font color="#990000">(</font>pid<font color="#990000">)</font> <font color="#FF0000">{</font>
+  <b><font color="#0000FF">if</font></b> <font color="#990000">(</font><b><font color="#000000">issuspended</font></b><font color="#990000">(</font>pid<font color="#990000">))</font>
+    <b><font color="#000000">kill</font></b><font color="#990000">(</font>pid<font color="#990000">,</font> SIGCONT<font color="#990000">);</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<ul>
+<li>
+<p>
+fg 命令把任务切换到前台
+</p>
+</li>
+</ul>
+<p>先让程序继续执行，然后转移 active process group：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#009900">int</font> <b><font color="#000000">fg</font></b><font color="#990000">(</font>pid<font color="#990000">)</font> <font color="#FF0000">{</font>
+  <b><font color="#000000">bg</font></b><font color="#990000">(</font>pid<font color="#990000">);</font>
+  <b><font color="#000000">tcsetpgrp</font></b><font color="#990000">(</font><b><font color="#000000">getpgid</font></b><font color="#990000">(</font>pid<font color="#990000">));</font>
+  <b><font color="#0000FF">return</font></b> <b><font color="#000000">waitpid</font></b><font color="#990000">(</font>pid<font color="#990000">);</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<ul>
+<li>
+<p>
+jobs 命令查看当前任务
+</p>
+</li>
+</ul>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">for</font></b> <font color="#990000">(</font>pid <font color="#008080">in</font> processGroups<font color="#990000">)</font>
+  <font color="#008080">print</font> pid<font color="#990000">;</font></tt></pre></td></tr></table>
+<p>这样我们就实现了一个多任务控制程序，由于 tty 设备的存在，使得实现多任务控制轻松了很多。Windows 下是没有 tty 设备的，于是控制台程序就有很多限制，比如无法实现一个能够获取 Ctrl-C 输入的控制台程序，只有去拦截 interrupt 信号。上面这些内容估计只有 bash 的设计师才会关注，但是下面的内容就是几乎每个 linux 程序员都会关注的内容。</p>
+<h2><a name="_daemon_程序的实现"></a>daemon 程序的实现</h2>
+<p>daemon 进程就是要与 TTY 划开界限，所有东西都不依赖 TTY，那么结果就非常简单了，因为 TTY 和 session 是一一对应的关系，我们新建一个 session 就等于把与原来 TTY 有关的东西完全抛开了：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#009900">void</font> <b><font color="#000000">daemonize</font></b><font color="#990000">(</font><font color="#009900">char</font> <font color="#990000">*</font>cmd<font color="#990000">)</font> <font color="#FF0000">{</font>
+  <b><font color="#000000">close</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">);</font>
+  <b><font color="#000000">close</font></b><font color="#990000">(</font><font color="#993399">1</font><font color="#990000">);</font>
+  <b><font color="#000000">close</font></b><font color="#990000">(</font><font color="#993399">2</font><font color="#990000">);</font>
+  <b><font color="#0000FF">if</font></b> <font color="#990000">(</font><b><font color="#000000">fork</font></b><font color="#990000">())</font>
+    <b><font color="#000000">exit</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">);</font>
+  <b><font color="#0000FF">else</font></b> <font color="#FF0000">{</font>
+    <b><font color="#000000">setsid</font></b><font color="#990000">();</font>
+    <b><font color="#000000">exec</font></b><font color="#990000">(</font>cmd<font color="#990000">);</font>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>为什么这里需要 fork ？ 请查阅此文章： <a href="http://stackoverflow.com/questions/2613104/why-fork-before-setsid">http://stackoverflow.com/questions/2613104/why-fork-before-setsid</a></p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#linux-ref">linux <span>5</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2012/10/16/understand-functional-programming/" title="理解函数语言">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

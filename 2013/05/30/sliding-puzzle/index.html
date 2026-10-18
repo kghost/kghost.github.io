@@ -1,0 +1,416 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>滑块游戏</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>滑块游戏 </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>30 May 2013</span>
+    </div>
+    <div class="content">
+      <script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [ ['$','$'] ],
+      processEscapes: true
+    }
+  });
+</script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML">
+</script>
+<div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<div style="float:right;">
+<img style="border-image: none 0; padding: 0; margin: 0;" alt="four-rings-square-sliding-puzzle.jpg"
+src="data:image/jpeg;base64,
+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">
+</div>
+<p>想必大家小时候都玩过右边这个玩具，在一个 $ 3\times 3 $ 的盒子里面，移动 8 块方块，最终拼成一个图案。这个看似简单的问题，寻找最优解竟然是 NP 完全的，但是本文的目的不是寻找最优解，只是简单的寻找一个解而已。</p>
+<h2><a name="_是否所有排列都有解"></a>是否所有排列都有解</h2>
+<p>假设我们把里面的 8 个小方块全部挖出来，然后再随机装回去，那么这样装回去肯定能够拼回原样么？答案是不能，下面解释一下为什么不能。</p>
+<p>首先介绍一个概念，逆序数</p>
+<blockquote>
+<p>設 $ A $ 為一個有 $ n $ 個數字的有序集 $ (n&gt;1) $，其中所有數字各不相同。</p>
+<p>如果存在正整數 $ i, j $ 使得 $ 1 \le i \lt j \le n $ 而且 $ A_{ i } \gt A_{ j } $，</p>
+<p>則 $ \left&lt; { A }_{ i },{ A }_{ j } \right&gt; $ 這個有序對稱為 $ A $ 的一個逆序對</p>
+</blockquote>
+<p>逆序数就是 $ A $ 中所有逆序对的数量</p>
+<blockquote>
+<p>$ inv(A)=\# \left\{\ \left&lt; { A }_{ i },{ A }_{ j } \right&gt; \mid i \lt j \ and \ { A }_{ i } \gt { A }_{ j } \right\} $</p>
+</blockquote>
+<p>为了方便理解，这里举例说明一下：</p>
+<p>$ \left\{\ 1,2,3,4,5 \right\} $ 五个顺序的数，逆序数为0</p>
+<p>$ \left\{\ 1,2,4,3,5 \right\} $ 交换3-4，有一个逆序对 $ \left&lt; 4, 3 \right&gt; $，所以逆序数是1</p>
+<p>$ \left\{\ 1,2,5,4,3 \right\} $ 交换3-5，产生三个逆序对 $ \left&lt; 5, 4 \right&gt;,\left&lt; 5, 3 \right&gt;,\left&lt; 4, 3 \right&gt; $，所以逆序数是3</p>
+<p>下面进入正题，首先我们给 8 个方块编号，然后定义其逆序数就是按照行列顺序组成数列的逆序数，例如：</p>
+<blockquote>
+<p>$ inv(\begin{bmatrix} 5 &amp; 8 &amp; 1 \\ &amp; 9 &amp; 2 \\ 4 &amp; 6 &amp; 3 \end{bmatrix})=inv(\left\{\ 5,8,1,9,2,4,6,3 \right\} ) $</p>
+</blockquote>
+<p>我们考虑移动方块对其逆序数的影响，每次操作可以把空方块上下左右四个方向其中某个方向的方块移动到空方块的位置</p>
+<ul>
+<li>
+<p>
+明显左右移动不会影响其逆序数：
+</p>
+</li>
+</ul>
+<blockquote>
+<p>$ inv(\begin{bmatrix} 5 &amp; 8 &amp; 1 \\ &amp; 9 &amp; 2 \\ 4 &amp; 6 &amp; 3 \end{bmatrix})=inv(\begin{bmatrix} 5 &amp; 8 &amp; 1 \\ 9 &amp; &amp; 2 \\ 4 &amp; 6 &amp; 3 \end{bmatrix}) $</p>
+</blockquote>
+<ul>
+<li>
+<p>
+上下移动相当于把某数字往前移动 2 位，或者往后移动 2 位
+</p>
+</li>
+</ul>
+<blockquote>
+<p>$ inv(\begin{bmatrix} 5 &amp; 8 &amp; 1 \\ &amp; 9 &amp; 2 \\ 4 &amp; 6 &amp; 3 \end{bmatrix})=inv(\left\{\ 5,8,1,9,2,4,6,3\right\} )\\ inv(\begin{bmatrix} 5 &amp; 8 &amp; 1 \\ 4 &amp; 9 &amp; 2 \\ &amp; 6 &amp; 3 \end{bmatrix})=inv(\left\{\ 5,8,1,4,9,2,6,3\right\} ) $</p>
+</blockquote>
+<p>这里只讨论向下移动对逆序数的影响，由于对称性，向上移动相同。向下移动就是把某个数在序列中往后移动两位，由于除了受影响的这三个数，其他数前后的顺序都没有变化，所以不会影响逆序数，我们把这三个数拿出来，分析逆序数的变化：</p>
+<blockquote>
+<p>$ inv\left( \left\{\ a,b,c \right\} \right) -inv\left( \left\{\ b,c,a \right\} \right) =\begin{cases} -2 &amp; \left\{\ a \lt min\left( b,c \right) \right\} \\ 0 &amp; \left\{\ min\left( b,c \right) \lt a \lt max\left( b,c \right) \right\} \\ 2 &amp; \left\{\ a&gt;max\left( b,c \right) \right\} \end{cases} $</p>
+</blockquote>
+<p>可以看出所有移动都不会改变逆序数的奇偶性，由于最终目标的逆序数是 0，所以如果初始状态的逆序数的是奇数，那么将会出现无解的情况。</p>
+<h2><a name="_解法"></a>解法</h2>
+<p>首先，我们需要找到一个方法在不改变逆序数的情况下，随意移动空位，明显在同一行移动空位是非常简单的：</p>
+<blockquote>
+<p>$ \begin{bmatrix} 1 &amp; 2 &amp; 3 \\  &amp; 4 &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 1 &amp; 2 &amp; 3 \\ 4 &amp;  &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 1 &amp; 2 &amp; 3 \\ 4 &amp; 5 &amp;  \\ 6 &amp; 7 &amp; 8 \end{bmatrix} $</p>
+</blockquote>
+<p>下面是在不同行移动空位的方法，经过 12 步移动，我们可以把空位在上下行之间移动：</p>
+<blockquote>
+<p>$ \begin{bmatrix} 1 &amp; 2 &amp; 3 \\  &amp; 4 &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix}  &amp; 2 &amp; 3 \\ 1 &amp; 4 &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 2 &amp;  &amp; 3 \\ 1 &amp; 4 &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\\ \leftrightarrow \begin{bmatrix} 2 &amp; 3 &amp;  \\ 1 &amp; 4 &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 2 &amp; 3 &amp; 5 \\ 1 &amp; 4 &amp;  \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 2 &amp; 3 &amp; 5 \\ 1 &amp;  &amp; 4 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\\ \leftrightarrow \begin{bmatrix} 2 &amp;  &amp; 5 \\ 1 &amp; 3 &amp; 4 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix}  &amp; 2 &amp; 5 \\ 1 &amp; 3 &amp; 4 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 1 &amp; 2 &amp; 5 \\  &amp; 3 &amp; 4 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\\ \leftrightarrow \begin{bmatrix} 1 &amp; 2 &amp; 5 \\ 3 &amp;  &amp; 4 \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 1 &amp; 2 &amp; 5 \\ 3 &amp; 4 &amp;  \\ 6 &amp; 7 &amp; 8 \end{bmatrix}\leftrightarrow \begin{bmatrix} 1 &amp; 2 &amp;  \\ 3 &amp; 4 &amp; 5 \\ 6 &amp; 7 &amp; 8 \end{bmatrix} $</p>
+</blockquote>
+<p>结合使用这里两种方法，我们可以在保证数列不变的情况下，随意调整空位的位置，那么剩下的思路就相当清晰了，我们通过调整空位的位置，使上下移动能够减少逆序数，然后不断减少整个数列的逆序数，最后使得其逆序数为 0，然后把空位调整到要求位置就可以了。</p>
+<h2><a name="_实现"></a>实现</h2>
+<p>根据上面的思路，实现起来相当简单：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">case</font></b> <b><font color="#0000FF">class</font></b> <font color="#008080">Puzzle</font><font color="#990000">(</font><b><font color="#0000FF">val</font></b> m<b><font color="#0000FF">:</font></b> Array<font color="#990000">[</font><font color="#009900">Int</font><font color="#990000">])</font> <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> space <b><font color="#0000FF">=</font></b> <b><font color="#000000">m.indexOf</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">)</font>
+
+  <b><font color="#0000FF">def</font></b> <b><font color="#000000">swap</font></b><font color="#990000">(</font>i<b><font color="#0000FF">:</font></b> <font color="#009900">Int</font><font color="#990000">,</font> j<b><font color="#0000FF">:</font></b> <font color="#009900">Int</font><font color="#990000">)</font> <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font>
+    <b><font color="#000000">println</font></b><font color="#990000">(</font><b><font color="#0000FF">this</font></b><font color="#990000">)</font>
+    <b><font color="#000000">Puzzle(m.slice(0,i)++Array(m(j))++m.slice(i+1,j)++Array(m(i))++m.slice</font></b><font color="#990000">(</font>j<font color="#990000">+</font><font color="#993399">1</font><font color="#990000">,</font><font color="#993399">9</font><font color="#990000">))</font>
+  <font color="#FF0000">}</font>
+
+  <b><font color="#0000FF">def</font></b> u <b><font color="#0000FF">=</font></b> <b><font color="#000000">swap</font></b><font color="#990000">(</font>space<font color="#990000">,</font> space<font color="#990000">+</font><font color="#993399">3</font><font color="#990000">)</font>
+  <b><font color="#0000FF">def</font></b> d <b><font color="#0000FF">=</font></b> <b><font color="#000000">swap</font></b><font color="#990000">(</font>space<font color="#990000">-</font><font color="#993399">3</font><font color="#990000">,</font> space<font color="#990000">)</font>
+  <b><font color="#0000FF">def</font></b> l <b><font color="#0000FF">=</font></b> <b><font color="#000000">swap</font></b><font color="#990000">(</font>space<font color="#990000">,</font> space<font color="#990000">+</font><font color="#993399">1</font><font color="#990000">)</font>
+  <b><font color="#0000FF">def</font></b> r <b><font color="#0000FF">=</font></b> <b><font color="#000000">swap</font></b><font color="#990000">(</font>space<font color="#990000">-</font><font color="#993399">1</font><font color="#990000">,</font> space<font color="#990000">)</font>
+
+  <b><font color="#0000FF">def</font></b> <b><font color="#000000">moveSpace</font></b><font color="#990000">(</font>i<b><font color="#0000FF">:</font></b> <font color="#009900">Int</font><font color="#990000">)</font><b><font color="#0000FF">:</font></b> Puzzle <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font>
+    <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>i <b><font color="#0000FF">==</font></b> space<font color="#990000">)</font> <font color="#FF0000">{</font>
+      <b><font color="#0000FF">this</font></b>
+    <font color="#FF0000">}</font> <b><font color="#0000FF">else</font></b><font color="#FF0000">{</font>
+      <font color="#990000">(</font><b><font color="#0000FF">if</font></b> <font color="#990000">(</font>i <font color="#990000">&gt;</font> space<font color="#990000">)</font> <font color="#FF0000">{</font>
+        <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>space <font color="#990000">%</font> <font color="#993399">3</font> <b><font color="#0000FF">==</font></b> <font color="#993399">2</font><font color="#990000">)</font> u<font color="#990000">.</font>r<font color="#990000">.</font>r<font color="#990000">.</font>d<font color="#990000">.</font>l<font color="#990000">.</font>u<font color="#990000">.</font>l<font color="#990000">.</font>d<font color="#990000">.</font>r<font color="#990000">.</font>r<font color="#990000">.</font>u <b><font color="#0000FF">else</font></b> l
+      <font color="#FF0000">}</font> <b><font color="#0000FF">else</font></b> <font color="#FF0000">{</font>
+        <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>space <font color="#990000">%</font> <font color="#993399">3</font> <b><font color="#0000FF">==</font></b> <font color="#993399">0</font><font color="#990000">)</font> d<font color="#990000">.</font>l<font color="#990000">.</font>l<font color="#990000">.</font>u<font color="#990000">.</font>r<font color="#990000">.</font>d<font color="#990000">.</font>r<font color="#990000">.</font>u<font color="#990000">.</font>l<font color="#990000">.</font>l<font color="#990000">.</font>d <b><font color="#0000FF">else</font></b> r
+      <font color="#FF0000">}</font><font color="#990000">).</font><b><font color="#000000">moveSpace</font></b><font color="#990000">(</font>i<font color="#990000">)</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+
+  <b><font color="#0000FF">def</font></b> solve<b><font color="#0000FF">:</font></b> Puzzle <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font>
+    <b><font color="#0000FF">val</font></b> seq <b><font color="#0000FF">=</font></b> <b><font color="#000000">m.filter</font></b><font color="#990000">(</font><b><font color="#0000FF">_</font></b> <font color="#990000">!</font><b><font color="#0000FF">=</font></b> <font color="#993399">0</font><font color="#990000">)</font>
+    <b><font color="#0000FF">for</font></b> <font color="#990000">(</font>i <b><font color="#0000FF">&lt;-</font></b> <font color="#993399">0</font> until <font color="#993399">6</font><font color="#990000">)</font> <font color="#FF0000">{</font>
+      <b><font color="#0000FF">if</font></b> <font color="#990000">(</font><b><font color="#000000">seq</font></b><font color="#990000">(</font>i<font color="#990000">)</font> <font color="#990000">&gt;</font> <b><font color="#000000">seq</font></b><font color="#990000">(</font>i<font color="#990000">+</font><font color="#993399">1</font><font color="#990000">))</font>
+        <b><font color="#0000FF">return</font></b> <b><font color="#000000">moveSpace</font></b><font color="#990000">(</font>i<font color="#990000">+</font><font color="#993399">3</font><font color="#990000">).</font>d<font color="#990000">.</font>solve
+    <font color="#FF0000">}</font>
+    <b><font color="#000000">moveSpace</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">)</font>
+  <font color="#FF0000">}</font>
+
+  <b><font color="#0000FF">override</font></b> <b><font color="#0000FF">def</font></b> toString <b><font color="#0000FF">=</font></b>
+    <font color="#990000">(</font><b><font color="#0000FF">for</font></b><font color="#990000">(</font>i <b><font color="#0000FF">&lt;-</font></b> <font color="#993399">0</font> until <font color="#993399">3</font><font color="#990000">)</font> <b><font color="#0000FF">yield</font></b> <b><font color="#000000">m.slice</font></b><font color="#990000">(</font>i<font color="#990000">*</font><font color="#993399">3</font><font color="#990000">,</font> <b><font color="#000000">i*3+3).mkString(",")).mkString</font></b><font color="#990000">(</font><font color="#FF0000">"</font><font color="#CC33CC">\n</font><font color="#FF0000">"</font><font color="#990000">)</font> <font color="#990000">+</font> <font color="#FF0000">"</font><font color="#CC33CC">\n</font><font color="#FF0000">"</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>测试一下：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#000000">Puzzle(Array</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">,</font><font color="#993399">1</font><font color="#990000">,</font><font color="#993399">2</font><font color="#990000">,</font><font color="#993399">3</font><font color="#990000">,</font><font color="#993399">4</font><font color="#990000">,</font><font color="#993399">5</font><font color="#990000">,</font><font color="#993399">8</font><font color="#990000">,</font><font color="#993399">6</font><font color="#990000">,</font><font color="#993399">7</font><font color="#990000">)).</font>solve</tt></pre></td></tr></table>
+<p>结果太长，这里就不贴了，有兴趣可以自己跑一下</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#math-ref">math <span>4</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next disabled"><a>Next &rarr;</a>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

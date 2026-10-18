@@ -1,0 +1,346 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>自己动手修改Android程序 - twicca改造</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>自己动手修改Android程序 - twicca改造 </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>03 March 2011</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>仅以此文悼念为了使用twicca上twitter与GFW搏斗浪费掉的20多个小时</p>
+</blockquote>
+<h2><a name="_apktool"></a>apktool</h2>
+<p>首先介绍一个软件 <a href="http://code.google.com/p/android-apktool/">apktool</a> , 利用它可以反汇编Android的二进制软件包. 利用apktool反汇编Android程序的结果与程序源代码目录结构相同, 唯一区别是包含Java代码的src目录变成了包含Dalvik汇编码的smali目录.</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>twicca.org/
+|-- AndroidManifest.xml
+|-- apktool.yml
+|-- res
+|   |-- anim
+|   |-- color
+|   |-- drawable
+|   |-- layout
+|   |-- values
+|   `-- xml
+`-- smali
+    `-- [dalvik assembler code]</code></pre>
+</td></tr></table>
+<p>修改代码后使用apktool可以重新编译修改过的反汇编结果, 生成新的Android程序.</p>
+<h2><a name="_dalvik"></a>Dalvik</h2>
+<p>smali目录里面是Dalvik虚拟机的汇编码.  <a href="http://en.wikipedia.org/wiki/Dalvik_(software)">Dalvik</a> 是android使用的Java虚拟机, 类似sun的JVM, 使用与Java bytecode类似的指令集. 与Java bytecode最大的区别是Dalvik是寄存器机, Java bytecode是堆栈机. Dalvik的效率更高, 因为现有大部分硬件体系都是寄存器机, Dalvik能够更加充分得利用寄存器资源; 而且Dalvik的汇编代码也更加容易理解, 寄存器变量比堆栈变量更加清晰明了.</p>
+<p>比如说这样一段代码</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">public</font></b> <font color="#009900">void</font> <b><font color="#000000">HelloWorld</font></b><font color="#990000">(</font><font color="#008080">String</font> p1<font color="#990000">,</font> <font color="#008080">String</font> p2<font color="#990000">)</font> <font color="#FF0000">{</font>
+    System<font color="#990000">.</font>out<font color="#990000">.</font><b><font color="#000000">println</font></b><font color="#990000">(</font>p1 <font color="#990000">+</font> p2<font color="#990000">);</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>编译成JVM和Dalvik分别是</p>
+<p><b>JVM byte code</b></p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>public void HelloWorld(java.lang.String, java.lang.String);
+  Signature: (Ljava/lang/String;Ljava/lang/String;)V
+  Code:
+   0:   getstatic       #36; //Field java/lang/System.out:Ljava/io/PrintStream;
+   3:   new     #37; //class java/lang/StringBuilder
+   6:   dup
+   7:   invokespecial   #38; //Method java/lang/StringBuilder."&lt;init&gt;":()V
+   10:  aload_1
+   11:  invokevirtual   #39; //Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   14:  aload_2
+   15:  invokevirtual   #39; //Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   18:  invokevirtual   #40; //Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+   21:  invokevirtual   #41; //Method java/io/PrintStream.println:(Ljava/lang/String;)V
+   24:  return</code></pre>
+</td></tr></table>
+<p><b>Dalvik</b></p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>.method public HelloWorld(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v0, Ljava/lang/System;-&gt;out:Ljava/io/PrintStream;
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v1
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v1
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ljava/io/PrintStream;-&gt;println(Ljava/lang/String;)V
+    return-void
+.end method</code></pre>
+</td></tr></table>
+<p>很明显, 下面Dalvik的汇编代码容易理解, 即使没有接触过Dalvik也能轻松理解这段代码. 上面的JVM bytecode就不是那么容易理解了, 函数调用的参数与结果都隐含在堆栈中, 必须分析堆栈才能知道程序意义.</p>
+<h2><a name="_调试"></a>调试</h2>
+<p>使用apktool的-d参数解开/打包的程序会拥有调试信息, 在Android上运行的时候可以通过JPDA调试, 在手机上使用Dev Tools打开调试, 然后在PC上用Android SDK里面的ddms连上去, 启动程序, 用任意一个JPDA客户端连上去就可以调试了. apktool的作者测试, Eclipse无法设置断点, 其他功能正常, 笔者使用jswat所有功能都正常. apktool作者的调试教程在 <a href="http://code.google.com/p/android-apktool/wiki/SmaliDebugging">这里</a></p>
+<p>有了apktool, 并且熟悉了Dalvik bytecode, 我们就可以对所有的Android程序动手术了.</p>
+<h2><a name="_twicca的防篡改机制"></a>twicca的防篡改机制</h2>
+<p>twicca这个程序会在运行的时候把自己的signature发给服务器验证本身的没有被篡改, 改过程序的signature肯定会变化, 无法通过服务器验证, 不过得到自己signature的程序也是程序写的, 我们把这段改掉, 直接返回正确的signature就可以了. 得到一个程序signature的方法有很多种, 通过调试器在原程序得到signature的地方设置断点, 直接从程序内存中取出来; 或者写一个程序在手机中运行计算原程序的signature. 这里笔者使用的是另外一个黑客研究出来的方法, 可以 <a href="http://androidcracking.blogspot.com/2010/12/getting-apk-signature-outside-of.html">直接在PC上获得程序的signature</a> . 获取到程序正确的signature后, 要想办法替换到程序中得到修改过的signature.</p>
+<p>下面这段代码是twicca获取自己signature的代码</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>    <b><font color="#0000FF">const</font></b><font color="#990000">-</font><font color="#008080">string</font> v1<font color="#990000">,</font> <font color="#FF0000">"jp.r246.twicca"</font>
+    <b><font color="#0000FF">const</font></b><font color="#990000">/</font><font color="#993399">16</font> v2<font color="#990000">,</font> <font color="#993399">0x40</font>
+    invoke<font color="#990000">-</font>virtual <font color="#FF0000">{</font>v0<font color="#990000">,</font> v1<font color="#990000">,</font> v2<font color="#FF0000">}</font><font color="#990000">,</font> Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>PackageManager<font color="#990000">;-&gt;</font><b><font color="#000000">getPackageInfo</font></b><font color="#990000">(</font>Ljava<font color="#990000">/</font>lang<font color="#990000">/</font>String<font color="#990000">;</font>I<font color="#990000">)</font>Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>PackageInfo<font color="#990000">;</font>
+    move<font color="#990000">-</font>result<font color="#990000">-</font>object v0
+    iget<font color="#990000">-</font><font color="#008080">object</font> v0<font color="#990000">,</font> v0<font color="#990000">,</font> Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>PackageInfo<font color="#990000">;-&gt;</font>signatures<font color="#990000">:[</font>Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>Signature<font color="#990000">;</font>
+    <b><font color="#0000FF">const</font></b><font color="#990000">/</font><font color="#993399">4</font> v2<font color="#990000">,</font> <font color="#993399">0x0</font>
+    aget<font color="#990000">-</font><font color="#008080">object</font> v0<font color="#990000">,</font> v0<font color="#990000">,</font> v2
+    invoke<font color="#990000">-</font>virtual <font color="#FF0000">{</font>v0<font color="#FF0000">}</font><font color="#990000">,</font> Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>Signature<font color="#990000">;-&gt;</font><b><font color="#000000">toCharsString</font></b><font color="#990000">()</font>Ljava<font color="#990000">/</font>lang<font color="#990000">/</font>String<font color="#990000">;</font>
+    move<font color="#990000">-</font>result<font color="#990000">-</font>object v0</tt></pre></td></tr></table>
+<p>翻译成Java就是</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>    <font color="#008080">PackageManager</font> v0a <font color="#990000">=</font> <font color="#990000">...;</font>
+    <font color="#008080">PackageInfo</font> v0b <font color="#990000">=</font> v0a<font color="#990000">.</font><b><font color="#000000">getPackageInfo</font></b><font color="#990000">(</font><font color="#FF0000">"jp.r246.twicca"</font><font color="#990000">,</font> <font color="#993399">0x40</font><font color="#990000">);</font>
+    Signature<font color="#990000">[]</font> v0c <font color="#990000">=</font> v0b<font color="#990000">.</font>signatures<font color="#990000">;</font>
+    <font color="#008080">Signature</font> v0d <font color="#990000">=</font> v0c<font color="#990000">[</font><font color="#993399">0</font><font color="#990000">];</font>
+    <font color="#008080">String</font> v0e <font color="#990000">=</font> v0d<font color="#990000">.</font><b><font color="#000000">toCharsString</font></b><font color="#990000">();</font></tt></pre></td></tr></table>
+<p>我们只需要把最后的结果改成正确的signature, 而不是从PackageInfo中得到的signature, 所以只需要改最后一句, 直接给v0e赋值就可以了, 修改后就是这样(注意只有最后一句有变化).</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>    <b><font color="#0000FF">const</font></b><font color="#990000">-</font><font color="#008080">string</font> v1<font color="#990000">,</font> <font color="#FF0000">"jp.r246.twicca"</font>
+    <b><font color="#0000FF">const</font></b><font color="#990000">/</font><font color="#993399">16</font> v2<font color="#990000">,</font> <font color="#993399">0x40</font>
+    invoke<font color="#990000">-</font>virtual <font color="#FF0000">{</font>v0<font color="#990000">,</font> v1<font color="#990000">,</font> v2<font color="#FF0000">}</font><font color="#990000">,</font> Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>PackageManager<font color="#990000">;-&gt;</font><b><font color="#000000">getPackageInfo</font></b><font color="#990000">(</font>Ljava<font color="#990000">/</font>lang<font color="#990000">/</font>String<font color="#990000">;</font>I<font color="#990000">)</font>Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>PackageInfo<font color="#990000">;</font>
+    move<font color="#990000">-</font>result<font color="#990000">-</font>object v0
+    iget<font color="#990000">-</font><font color="#008080">object</font> v0<font color="#990000">,</font> v0<font color="#990000">,</font> Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>PackageInfo<font color="#990000">;-&gt;</font>signatures<font color="#990000">:[</font>Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>Signature<font color="#990000">;</font>
+    <b><font color="#0000FF">const</font></b><font color="#990000">/</font><font color="#993399">4</font> v2<font color="#990000">,</font> <font color="#993399">0x0</font>
+    aget<font color="#990000">-</font><font color="#008080">object</font> v0<font color="#990000">,</font> v0<font color="#990000">,</font> v2
+    invoke<font color="#990000">-</font>virtual <font color="#FF0000">{</font>v0<font color="#FF0000">}</font><font color="#990000">,</font> Landroid<font color="#990000">/</font>content<font color="#990000">/</font>pm<font color="#990000">/</font>Signature<font color="#990000">;-&gt;</font><b><font color="#000000">toCharsString</font></b><font color="#990000">()</font>Ljava<font color="#990000">/</font>lang<font color="#990000">/</font>String<font color="#990000">;</font>
+    <b><font color="#0000FF">const</font></b><font color="#990000">-</font><font color="#008080">string</font> v0<font color="#990000">,</font> <font color="#FF0000">"30820269308201d2......27a2ee"</font></tt></pre></td></tr></table>
+<p>这样的话无论我们如何篡改程序, 它在自检验的时候都会得到我们硬编码到这段代码中的signature, 这样就能跳过它的自检验了.</p>
+<p>下面就可以充分发挥想象力随意修改程序了, 比如把所有指向twitter.com的请求改成指向某代理的请求&#8230;</p>
+<p>这是笔者修改的用来翻墙的twicca 0.8.24c的patch</p>
+<p><a href="http://blog.kghost.info/wp-content/uploads/2011/03/twicca.diff.gz">twicca.diff</a></p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#android-ref">android <span>1</span></a></li>
+     
+    	<li><a href="/tags.html#hack-ref">hack <span>1</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

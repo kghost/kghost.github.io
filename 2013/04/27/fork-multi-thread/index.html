@@ -1,0 +1,763 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>多线程程序中使用 Fork/Exec</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>多线程程序中使用 Fork/Exec </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>27 April 2013</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<h2><a name="_什么是_fork"></a>什么是 fork</h2>
+<p>fork 是 linux 用来创建新进程的唯一方法，虽然我们在日常使用中，不会直接调用 fork，但是经常会间接使用 fork，所有编程语言中，例如：</p>
+<ul>
+<li>
+<p>
+python 的 os.spawn*
+</p>
+</li>
+<li>
+<p>
+java 的 Process 类
+</p>
+</li>
+</ul>
+<p>这些都是使用 fork 创建新进程，然后在新进程中调用 exec 系列函数。下面介绍一下 fork 的使用：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>pid_t fork(void);</code></pre>
+</td></tr></table>
+<p>fork 会创建一个新进程，新创建的子进程继承父的所有属性，除了：</p>
+<ul>
+<li>
+<p>
+进程id：系统会分配一个新的进程 ID 给 fork 出来的子进程
+</p>
+</li>
+<li>
+<p>
+除了调用 fork 的线程，其他线程强制终止
+</p>
+</li>
+</ul>
+<p>这里使用一段代码介绍如何使用 fork/exec</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#008080">pid_t</font> pid <font color="#990000">=</font> <b><font color="#000000">fork</font></b><font color="#990000">();</font>
+<b><font color="#0000FF">if</font></b> <font color="#990000">(</font>pid <font color="#990000">&lt;</font> <font color="#993399">0</font><font color="#990000">)</font> <font color="#FF0000">{</font>
+  <i><font color="#9A1900">// error process</font></i>
+<font color="#FF0000">}</font> <b><font color="#0000FF">else</font></b> <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>pid <font color="#990000">&gt;</font> <font color="#993399">0</font><font color="#990000">)</font> <font color="#FF0000">{</font>
+  <i><font color="#9A1900">// parent</font></i>
+  <b><font color="#000000">waitpid</font></b><font color="#990000">(</font>pid<font color="#990000">,</font> <font color="#990000">...);</font>
+<font color="#FF0000">}</font> <b><font color="#0000FF">else</font></b> <font color="#FF0000">{</font>
+  <i><font color="#9A1900">// child</font></i>
+
+  <b><font color="#000000">execv</font></b><font color="#990000">(</font>prog<font color="#990000">,</font> <font color="#990000">...);</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>fork/exec 的用法很简单，下面介绍一下使用的时候需要注意的问题</p>
+<h2><a name="_关闭文件"></a>关闭文件</h2>
+<p>由于 fork 会继承父进程的所有打开的文件，而且 exec 函数不会关闭这些文件，所以需要在运行 exec 前确保这些文件被关闭，下面两种方法</p>
+<h3><a name="_手动关闭所有文件"></a>手动关闭所有文件</h3>
+<p>在调用 exec 前，遍历并关闭所有文件，如果调用 exec 前没有关闭这些文件，子进程可以任意读写这些文件，可能会引起安全问题。例如：</p>
+<ul>
+<li>
+<p>
+login 程序执行 shell 时没有关闭 /etc/shadow 文件
+</p>
+</li>
+<li>
+<p>
+webserver 调用 CGI 时没有关闭与客户端之间的 socket 文件
+</p>
+</li>
+</ul>
+<p>所以，必须在调用 exec 之前关闭所有子进程不需要使用的文件描述符。例如 ptyhon 的 subprocess.Popen 类：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">class</font></b> subprocess<font color="#990000">.</font><b><font color="#000000">Popen</font></b><font color="#990000">(</font>args<font color="#990000">,</font> bufsize<font color="#990000">=</font><font color="#993399">0</font><font color="#990000">,</font> executable<font color="#990000">=</font>None<font color="#990000">,</font> stdin<font color="#990000">=</font>None<font color="#990000">,</font> stdout<font color="#990000">=</font>None<font color="#990000">,</font> stderr<font color="#990000">=</font>None<font color="#990000">,</font> preexec_fn<font color="#990000">=</font>None<font color="#990000">,</font> close_fds<font color="#990000">=</font>False<font color="#990000">,</font> shell<font color="#990000">=</font>False<font color="#990000">,</font> cwd<font color="#990000">=</font>None<font color="#990000">,</font> env<font color="#990000">=</font>None<font color="#990000">,</font> universal_newlines<font color="#990000">=</font>False<font color="#990000">,</font> startupinfo<font color="#990000">=</font>None<font color="#990000">,</font> creationflags<font color="#990000">=</font><font color="#993399">0</font><font color="#990000">)</font></tt></pre></td></tr></table>
+<p>提供了一个 close_fds 参数，如果开启这个参数，python 会遍历所有文件描述符，从 0 到 SC_MAX_FD，调用 close 关闭这些文件。</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>MAXFD <font color="#990000">=</font> os<font color="#990000">.</font><b><font color="#000000">sysconf</font></b><font color="#990000">(</font><font color="#FF0000">"SC_OPEN_MAX"</font><font color="#990000">)</font>
+<b><font color="#0000FF">def</font></b> <b><font color="#000000">_close_fds</font></b><font color="#990000">(</font>self<font color="#990000">,</font> but<font color="#990000">):</font>
+    <b><font color="#0000FF">if</font></b> <b><font color="#000000">hasattr</font></b><font color="#990000">(</font>os<font color="#990000">,</font> <font color="#FF0000">'closerange'</font><font color="#990000">):</font>
+        os<font color="#990000">.</font><b><font color="#000000">closerange</font></b><font color="#990000">(</font><font color="#993399">3</font><font color="#990000">,</font> but<font color="#990000">)</font>
+        os<font color="#990000">.</font><b><font color="#000000">closerange</font></b><font color="#990000">(</font>but <font color="#990000">+</font> <font color="#993399">1</font><font color="#990000">,</font> MAXFD<font color="#990000">)</font>
+    <b><font color="#0000FF">else</font></b><font color="#990000">:</font>
+        <b><font color="#0000FF">for</font></b> i <b><font color="#0000FF">in</font></b> <b><font color="#000000">xrange</font></b><font color="#990000">(</font><font color="#993399">3</font><font color="#990000">,</font> MAXFD<font color="#990000">):</font>
+            <b><font color="#0000FF">if</font></b> i <font color="#990000">==</font> but<font color="#990000">:</font>
+                <b><font color="#0000FF">continue</font></b>
+            <b><font color="#0000FF">try</font></b><font color="#990000">:</font>
+                os<font color="#990000">.</font><b><font color="#000000">close</font></b><font color="#990000">(</font>i<font color="#990000">)</font>
+            <b><font color="#0000FF">except</font></b><font color="#990000">:</font>
+                <b><font color="#0000FF">pass</font></b></tt></pre></td></tr></table>
+<p>如果在一些特定环境下，ulimit 的最大文件描述符数量设置得非常大，并且程序又需要频繁创建子进程，那么关闭每次都需要关闭大量文件描述符会浪费掉大量 CPU 资源，在优化程序的时候特别要注意这点。</p>
+<p>同时 Java 也提供了，process 类，但是 Java 中做了一些优化，通过遍历 /proc/self/fd 拿到打开的文件，然后仅仅关闭这些文件，下面是 Java 中 Process 类的 jni 代码：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">if</font></b> <font color="#990000">((</font>dp <font color="#990000">=</font> <b><font color="#000000">opendir</font></b><font color="#990000">(</font>FD_DIR<font color="#990000">))</font> <font color="#990000">==</font> NULL<font color="#990000">)</font>
+    <b><font color="#0000FF">return</font></b> <font color="#993399">0</font><font color="#990000">;</font>
+
+<b><font color="#0000FF">while</font></b> <font color="#990000">((</font>dirp <font color="#990000">=</font> <b><font color="#000000">readdir64</font></b><font color="#990000">(</font>dp<font color="#990000">))</font> <font color="#990000">!=</font> NULL<font color="#990000">)</font> <font color="#FF0000">{</font>
+    <font color="#009900">int</font> fd<font color="#990000">;</font>
+    <b><font color="#0000FF">if</font></b> <font color="#990000">(</font><b><font color="#000000">isAsciiDigit</font></b><font color="#990000">(</font>dirp<font color="#990000">-&gt;</font>d_name<font color="#990000">[</font><font color="#993399">0</font><font color="#990000">])</font> <font color="#990000">&amp;&amp;</font>
+        <font color="#990000">(</font>fd <font color="#990000">=</font> <b><font color="#000000">strtol</font></b><font color="#990000">(</font>dirp<font color="#990000">-&gt;</font>d_name<font color="#990000">,</font> NULL<font color="#990000">,</font> <font color="#993399">10</font><font color="#990000">))</font> <font color="#990000">&gt;=</font> from_fd <font color="#990000">+</font> <font color="#993399">2</font><font color="#990000">)</font>
+        <b><font color="#000000">restartableClose</font></b><font color="#990000">(</font>fd<font color="#990000">);</font>
+<font color="#FF0000">}</font>
+
+<b><font color="#000000">closedir</font></b><font color="#990000">(</font>dp<font color="#990000">);</font></tt></pre></td></tr></table>
+<p>虽然说 Java 的版本比 Python 快很多，但是仍然需要额外的操作，下面介绍 Linux 下特有（非 POSIX 接口）的方法。</p>
+<h3><a name="_使用_close_on_exec_关闭文件"></a>使用 close_on_exec 关闭文件</h3>
+<p>close on exec，从这个东西的名字就可以看出，可以在调用 exec 的时候自动关闭这个文件，我们只需要给文件描述符设置这个 flag</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#000000">fcntl</font></b><font color="#990000">(</font>fd<font color="#990000">,</font> F_SETFD<font color="#990000">,</font> FD_CLOEXEC<font color="#990000">);</font></tt></pre></td></tr></table>
+<p>那么在执行到 exec 的时候，这个 fd 就会被自动关闭。</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>File descriptor flags 与 File status flags
+
+为了搞清楚这两个东西的关系，需要理解 File descriptor 与 File description
+
+ * File descriptor：文件描述符，通过 dup 可以复制文件描述符，得到两个不同的文件描述符
+ * File description：文件对象，通过 dup 得到的两个文件描述符指向同一个文件对象
+
+ * File descriptor flags：File descriptor 对应的 flag
+ * File status flags：File description 对应的 flag
+
+所以 dup 得到的两个不同的文件描述符拥有不同的 File descriptor flags，但是却共享 File status flags
+
+下面是几个典型的 flags:
+
+File descriptor flags
+ * CLOSEXEC
+
+File status flags
+ * O_NONBLOCK
+ * O_DIRECT</code></pre>
+</td></tr></table>
+<p>我们可以为每个 fd 设置 close-on-exec，那么在 exec 的时候文件就会被自动关掉。但是在多线程中就不是那么简单了，考虑下面这个场景：</p>
+<div>
+<img style="border-image: none 0; padding: 0; margin: 0;" alt="2013-04-27-fork-multi-thread__1.png"
+src="data:image/png;base64,
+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
+gg==">
+</div>
+<p>由于线程1在调用 open 后，未来得及调用 fcntl设置 close-on-exec，线程2调用了 fork，子进程中线程1会被强行终止，无法设置 close-on-exec，虽然父进程中线程1仍然能够正确执行，但是子进程与父进程的 fd 不共享 File descriptor flags，所以子进程的 fd 没有 close-on-exec，在调用 exec 的时候会泄漏 fd。所以，必须保证 open 与设置 close-on-exec 为原子操作，为此，linux 修改了所有会新建 fd 的 API：</p>
+<ul>
+<li>
+<p>
+open
+</p>
+</li>
+<li>
+<p>
+opendir
+</p>
+</li>
+<li>
+<p>
+socket
+</p>
+</li>
+<li>
+<p>
+accept
+</p>
+</li>
+<li>
+<p>
+pipe2
+</p>
+</li>
+<li>
+<p>
+dup3
+</p>
+</li>
+</ul>
+<p>在某些操作系统中，由于系统没有提供上述 API，无法保证打开文件描述符与设置 close-on-exec 的原子性，则需要通过额外的锁来控制：</p>
+<div>
+<img style="border-image: none 0; padding: 0; margin: 0;" alt="2013-04-27-fork-multi-thread__2.png"
+src="data:image/png;base64,
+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">
+</div>
+<p>golang 为了保证移植性，使用的就是此方法。</p>
+<h2><a name="_死锁"></a>死锁</h2>
+<p>考虑下面这个场景：</p>
+<div>
+<img style="border-image: none 0; padding: 0; margin: 0;" alt="2013-04-27-fork-multi-thread__3.png"
+src="data:image/png;base64,
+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
+gf8DMIybZv/k1ZgAAAAASUVORK5CYII=">
+</div>
+<p>由于持有锁的线程1被强行终止了，子进程中将永远无法获取到锁，于是程序死锁。解决这个问题的方法也非常简单，在 fork 之后，exec 之前不要使用任何锁。说来简单，但是实际上陷阱非常多，因为 libc 里面有大量函数使用了锁，例如最常用的 malloc/free 函数中就有锁。如果在进程1申请内存的时候进程2调用了 fork，并且在 exec 之前尝试申请内存就会产生死锁。POSIX 标准维护了一个函数列表 Async-signal-safe functions，需要确保程序在 exec 之前不会调用任何此列表之外的任何函数，exec 后会重置所有进程状态，之前线程获取的锁会直接被销毁。</p>
+<p>但是有时程序的执行并不是可控的，比如 Java 程序随时可能会执行 gc 代码，如果在 exec 前启动了 gc 代码可能会导致死锁，所以必须做特殊处理避免此类情况出现。反观 python，本文中提到的这些问题 python 完全没有考虑到，python 提供了原生的 fork 与 exec 调用，fork 与 exec 之间很可能会产生 gc，所以如果想给 python 添加多线程支持，就必须伤筋动骨得大改了。</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#linux-ref">linux <span>5</span></a></li>
+     
+    	<li><a href="/tags.html#multithreading-ref">multithreading <span>1</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2013/05/30/sliding-puzzle/" title="滑块游戏">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

@@ -1,0 +1,350 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>整理背包问题</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>整理背包问题 </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>08 July 2011</span>
+    </div>
+    <div class="content">
+      <script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [ ['$','$'] ],
+      processEscapes: true
+    }
+  });
+</script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML">
+</script>
+<div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<h2><a name="_问题"></a>问题</h2>
+<blockquote>
+<p>现有编号为1 ~ n的n件物品, 随机放在编号为1 \~ n的n个背包中, 现在需要通过交换背包中的物品, 最终使物品 i 放在对应的背包 i 中, 需要交换的次数就是这个排列的逆序数. 现在考虑这样一个问题, 每轮交换, 可以选取任意对背包, 交换里面的物品, 但是同一个背包不能被选择两次, 那么需要几轮交换才能整理好所有物品?</p>
+</blockquote>
+<p>比如有3个物品, 排列{2,3,1}, 要整理好, 至少需要两次交换{2,3,1} &#8594; {3,2,1} &#8594; {1,2,3}</p>
+<p>再比如有4个物品, 排列{2,3,4,1} 要整理好, 也至少需要两次交换
+ {2,3,4,1} &#8594; {3,2,1,4} &#8594; {1,2,3,4}
+第一次交换(2&lt;&#8658;3)(4&lt;&#8658;1), 第二轮交换(1&lt;&#8658;3)</p>
+<p>下面我们证明, 最多只需要两轮交换就能整理好所有背包.</p>
+<h2><a name="_使用_a_href_http_en_wikipedia_org_wiki_cycle_notation_cyclic_notation_a_证明"></a>使用 <a href="http://en.wikipedia.org/wiki/Cycle_notation">Cyclic notation</a> 证明</h2>
+<p>原命题可以表示为:</p>
+<p>若:</p>
+<p>$ P = \prod_{i} (a_{i1}, a_{i2}, \dots, a_{is_{i}}) \hspace{40pt} (\sum_{i} s_{i} = n, a_{ij} \in \{ 1 \dots n \}, a_{ij} \neq a_{kl}) $</p>
+<p>则, P可以表示为:</p>
+<p>$ P = \prod_{i} (x_{i1}, x_{i2}) \prod_{i} (y_{i1}, y_{i2}) \hspace{25pt} (x_{ij}, y_{ij} \in \{ 1 \dots n \}, x_{ij} \neq x_{kl}, y_{ij} \neq y_{kl}) $</p>
+<p>首先有:</p>
+<p>$ (1, 2, \dots, s_{i}) = (1, s_{i-1})(2, s_{i-2})\dots(\lfloor s_{i}/2 \rfloor, \lceil s_{i}/2 \rceil) \hspace{10pt} (1, s_{i})(2, s_{i}-1)\dots(\lfloor (s_{i}+1)/2 \rfloor, \lceil (s_{i}+1)/2 \rceil) \\ $</p>
+<p>所以可以记:</p>
+<p>$
+a_{i} = (a_{i1}, a_{i2}, \dots, a_{is_{i}}) \hspace{40pt} (A_{i} = \{ a_{ip} | p \in {1 \dots s_{i}\} \}, A_{i} \cap A_{j} = \varnothing) \\
+x_{i} =(a_{i1}, a_{is_{i-1}})(a_{i2}, a_{is_{i-2}})\dots(a_{i\lfloor s_{i}/2 \rfloor}, a_{i\lceil s_{i}/2 \rceil}) \\
+y_{i} =(a_{i1}, a_{is_{i}})(a_{i2}, a_{is_{i-1}})\dots(a_{i\lfloor (s_{i}+1)/2 \rfloor}, a_{i\lceil (s_{i}+1)/2 \rceil}) \\
+a_{i} = x_{i}y_{i}
+$</p>
+<p>所以P可以表示为:</p>
+<p>$
+P \\
+= \prod_{i} a_{i} \\
+= \prod_{i} x_{i}y_{i} \\
+= \prod_{i} x_{i} \prod_{i} y_{i})
+$</p>
+<p>最后一步是因为 $ A_{i} \cap A_{j} = \varnothing $ , 所以, 原命题得证.</p>
+<p>证明看起来很麻烦, 但是背后的原理非常简单, 所有的排列都可以表示为若干个环, 例如:</p>
+<p><img style="width: 100%" src="http://upload.wikimedia.org/wikipedia/commons/c/cb/Symmetric_group_3%3B_Cayley_table%3B_positions.svg" /></p>
+<p>然后证明每个环都能够通过两轮交换还原. 上面证明中的 $ x_{i}y_{i} $ 就是还原了环 $ a_{i} $ , 方法就是通过一轮交换, 变成倒序, 然后再通过一轮交换, 变成正序.</p>
+<p>$
+\begin{pmatrix}
+2 &amp; 3 &amp; 4 &amp; \cdots &amp; n-1 &amp; n &amp; 1 \\
+&amp;  &amp;  &amp; \downarrow &amp;  &amp;  &amp; \\
+n &amp; n-1 &amp; n-2 &amp; \cdots &amp; 3 &amp; 2 &amp; 1 \\
+&amp;  &amp;  &amp; \downarrow &amp;  &amp;  &amp; \\
+1 &amp; 2 &amp; 3 &amp; \cdots &amp; n-2 &amp; n-1 &amp; n
+\end{pmatrix}
+$</p>
+<p>又因为每个环都是独立的, 所以第一步交换可以同时进行, 一轮就可以完成所有环的第一步, 第二轮完成所有环的第二部, 问题解决.</p>
+<h2><a name="_使用_a_href_http_en_wikipedia_org_wiki_permutation_matrix_排列矩阵_a_证明"></a>使用 <a href="http://en.wikipedia.org/wiki/Permutation_matrix">排列矩阵</a> 证明</h2>
+<p>考虑题目的交换方式, 每轮能够交换任意对物品, 那么每轮交换的变换矩阵就是一个对称排列矩阵. 比如同时交换(1&lt;&#8658;2)(3&lt;&#8658;4)的变换矩阵就是</p>
+<p>$
+\begin{bmatrix}
+&amp; 1 &amp; &amp; \\
+1 &amp; &amp; &amp; \\
+&amp; &amp; &amp; 1 \\
+&amp; &amp; 1 &amp; \\
+\end{bmatrix}
+$</p>
+<p>原命题就等价于:</p>
+<blockquote>
+<p>对于任意排列矩阵 $ P $, 存在对称排列矩阵 $ L $ , $ R $ , 使
+       $ P=LR $</p>
+</blockquote>
+<p>下面我们开始构造 $ L $ 与 $ R $ .</p>
+<p>首先分析P的特征根:</p>
+<blockquote>
+<p>$ P-λE=0 $</p>
+</blockquote>
+<p>P的特征多项式为:</p>
+<blockquote>
+<p>$ \prod_{i} (\lambda^{s_{i}} \pm 1)=0 $</p>
+</blockquote>
+<p>$ s_{i} $ 与上个证明中相同, 为每个环的元素数, 这不是巧合.</p>
+<p>所以P有p组独立的特征根, 分别是 $ \{\lambda_{11}, \dots, \lambda_{1s_{1}}\}, \dots, \{\lambda_{p1}, \dots, \lambda_{ps_{p}}\} $ , 每组都分布在复平面的单位圆上. 考察P的 <a href="http://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix">特征分解</a> :</p>
+<blockquote>
+<p>$
+P = Q \Lambda Q^{-1} = (Q \Lambda Q^{T}) ((Q^{T})^{-1} Q^{-1}) = (Q \Lambda Q^{T}) (Q Q^{T})^{-1} \\
+Q = \begin{bmatrix}
+| &amp; &amp; | &amp; &amp; | &amp; &amp; | \\
+X_{11} &amp; \cdots &amp; X_{1s_{1}} &amp; \cdots &amp; X_{p} &amp; \cdots &amp; X_{ps_{p}} \\
+| &amp; &amp; | &amp; &amp; | &amp; &amp; |
+\end{bmatrix}
+\Lambda = \begin{bmatrix}
+\lambda_{11} &amp; &amp; 0 \\
+&amp; \ddots &amp; \\
+0 &amp;  &amp; \lambda_{ps_{p}}
+\end{bmatrix}
+$</p>
+</blockquote>
+<p>$ X_{ij} $ 为特征值 $ \lambda_{ij} $ 对应的特征向量标准化.</p>
+<p>下面我们证明:</p>
+<blockquote>
+<p>$ L = Q \Lambda Q^{T} \\ R = (Q Q^{T})^{-1} $</p>
+</blockquote>
+<p>都是对称排列矩阵.</p>
+<p>R的对称性:</p>
+<blockquote>
+<p>$ R^{T} = ((Q Q^{T})^{-1})^{T} = ((Q Q^{T})^{T})^{-1} = ((Q^{T})^{T} Q^{T})^{-1} = (Q Q^{T})^{-1} = R $</p>
+</blockquote>
+<p>R是排列矩阵:</p>
+<blockquote>
+</blockquote>
+<p>L的对称性:</p>
+<blockquote>
+<p>$ L^{T} = (Q \Lambda Q^{T})^{T} = (Q^{T})^{T} \Lambda^{T} Q^{T} = Q \Lambda Q^{T} = L $</p>
+</blockquote>
+<p>L是排列矩阵:</p>
+<blockquote>
+<p>$ L = PR^{-1} $</p>
+</blockquote>
+<p>两个排列矩阵的积还是排列矩阵</p>
+<p>PS: 此问题来源于WOW整理背包的插件, 一次可以向服务器提交一系列移动物品的指令, 但是不能涉及到重复的物品栏, 那么至少需要提交几次移动指令才能把背包整理好, 答案是2次!! 结论: 现有的整理背包插件都是渣.</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#math-ref">math <span>4</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

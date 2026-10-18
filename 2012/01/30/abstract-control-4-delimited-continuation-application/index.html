@@ -1,0 +1,508 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>高阶流程控制语句（四）: 实战 delimited continuation</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>高阶流程控制语句（四）: 实战 delimited continuation </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>30 January 2012</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>前面大量篇幅介绍了很多理论知识，这次介绍一下 delimited continuation 的一个应用，使用 Scala 的 reset/shift 实现一个单线程的 Echo Server</p>
+</blockquote>
+<p>首先看一下下面这段代码：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
+  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
+  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+    server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+      <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
+        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+        <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
+          <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
+          <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+            <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+              <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+              bb<font color="#990000">.</font>flip
+              <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
+                <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                  <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                    <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                  <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                    <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                    <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                    bb<font color="#990000">.</font>clear
+                    c<font color="#990000">.</font>close
+                <font color="#FF0000">}</font>
+              <font color="#FF0000">}</font>
+            <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+              <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+            <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+              <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+              c<font color="#990000">.</font>close
+          <font color="#FF0000">}</font>
+        <font color="#FF0000">}</font>
+      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
+        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>这看起来像是一个 Echo Server，不过写出这种代码的哥们估计第二天就会被炒鱿鱼了。众所周知，实现单线程的多 TCP 连接程序，肯定要使用 Select/Epoll 这些多路 IO 复用机制，如果不使用这些机制，就会像上面这段程序一样，只能处理一条连接。但是这段程序并不是一无是处，它*逻辑清晰，简单易懂*。几十行代码一气呵成，把需要的逻辑都包含了：接受连接，读取数据，返回数据。后来我想尝试用 Java NIO 写了一下 Echo Server，不过在我动手前，我的脑袋已经被各种回调扭成麻花了，如果没有 mina netty 这种框架，写网络程序无异于自杀。</p>
+<p>回到上面那段有问题的程序，将错就错，先使用多线程，让它能跑起来：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">object</font></b> EchoMultiThread <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
+  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
+  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+    server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+      <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
+        <font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Thread</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Runnable <font color="#FF0000">{</font>  <i><font color="#9A1900">// &lt;============================= 1</font></i>
+          <b><font color="#0000FF">override</font></b> <b><font color="#0000FF">def</font></b> run <font color="#FF0000">{</font> <i><font color="#9A1900">// &lt;==================================== 2</font></i>
+            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
+              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
+              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                  bb<font color="#990000">.</font>flip
+                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
+                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                        bb<font color="#990000">.</font>clear
+                        c<font color="#990000">.</font>close
+                    <font color="#FF0000">}</font>
+                  <font color="#FF0000">}</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  c<font color="#990000">.</font>close
+              <font color="#FF0000">}</font>
+            <font color="#FF0000">}</font>
+          <font color="#FF0000">}</font> <i><font color="#9A1900">// // &lt;================================================== 3</font></i>
+        <font color="#FF0000">}</font><font color="#990000">)).</font>start <i><font color="#9A1900">// &lt;=============================================== 4</font></i>
+      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
+        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>上面加了四行代码，把这段程序变成多线程，跑起来了，不过离我们的目标还有一段距离，我们需要使用单线程和 Java NIO 把这段程序跑起来。分析一下这段程序，主线程阻塞在外层 while 循环，所有子线程阻塞在里面的 while 循环，如果我们能够使用 reset/shift 把这两个 while 循环变成可中断的，那么问题不就解决了么？</p>
+<p>先把这段程序中，需要使用线程的部分用 reset 包起来</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
+  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
+  <b><font color="#000000">server.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
+  reset <font color="#FF0000">{</font> <i><font color="#9A1900">// &lt;=================================== here it is the main thread</font></i>
+    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+      server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+        <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
+          reset <font color="#FF0000">{</font> <i><font color="#9A1900">// &lt;=========================== here it is child threads</font></i>
+            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+            <b><font color="#000000">c.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
+            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
+              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
+              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                  bb<font color="#990000">.</font>flip
+                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
+                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                        bb<font color="#990000">.</font>clear
+                        c<font color="#990000">.</font>close
+                    <font color="#FF0000">}</font>
+                  <font color="#FF0000">}</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  c<font color="#990000">.</font>close
+              <font color="#FF0000">}</font>
+            <font color="#FF0000">}</font>
+          <font color="#FF0000">}</font>
+        <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
+          <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
+      <font color="#FF0000">}</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>然后找到需要阻塞的地方 shift 出去，shift 的时候把 continuation 函数注册到 Selector 里面:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> selector <b><font color="#0000FF">=</font></b> Selector<font color="#990000">.</font>open
+  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
+  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
+  <b><font color="#000000">server.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
+  reset <font color="#FF0000">{</font>
+    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+      server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+        <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
+          reset <font color="#FF0000">{</font>
+            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+            <b><font color="#000000">c.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
+            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
+              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
+              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                  bb<font color="#990000">.</font>flip
+                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
+                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                        <i><font color="#9A1900">// &lt;=============================== May block here</font></i>
+                        shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
+                          <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>WRITE<font color="#990000">,</font> cont<font color="#990000">)</font>
+                        <font color="#FF0000">}</font>
+                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                        bb<font color="#990000">.</font>clear
+                        c<font color="#990000">.</font>close
+                    <font color="#FF0000">}</font>
+                  <font color="#FF0000">}</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  <i><font color="#9A1900">// &lt;===================================== May block here</font></i>
+                  shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
+                    <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>READ<font color="#990000">,</font> cont<font color="#990000">)</font>
+                  <font color="#FF0000">}</font>
+                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  c<font color="#990000">.</font>close
+              <font color="#FF0000">}</font>
+            <font color="#FF0000">}</font>
+          <font color="#FF0000">}</font>
+        <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
+          <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
+          <i><font color="#9A1900">// &lt;============================================= May block here</font></i>
+          shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
+            <b><font color="#000000">server.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>ACCEPT<font color="#990000">,</font> cont<font color="#990000">)</font>
+          <font color="#FF0000">}</font>
+      <font color="#FF0000">}</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>最后，加上 Selector 的 select 部分，select 成功后调用 shift 时存放在 attachment 中的 continuation 函数。为了编译通过，必须保证所有的 match/case 条件分支语句返回值类型相同，需要加入一些 shiftUnit 语句：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> selector <b><font color="#0000FF">=</font></b> Selector<font color="#990000">.</font>open
+  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
+  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
+  <b><font color="#000000">server.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
+  reset <font color="#FF0000">{</font>
+    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+      server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+        <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
+          reset <font color="#FF0000">{</font>
+            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+            <b><font color="#000000">c.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
+            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
+              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
+              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                  bb<font color="#990000">.</font>flip
+                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
+                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
+                        shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
+                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                        shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
+                          <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>WRITE<font color="#990000">,</font> cont<font color="#990000">)</font>
+                        <font color="#FF0000">}</font>
+                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                        bb<font color="#990000">.</font>clear
+                        c<font color="#990000">.</font>close
+                        shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
+                    <font color="#FF0000">}</font>
+                  <font color="#FF0000">}</font>
+                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
+                    <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>READ<font color="#990000">,</font> cont<font color="#990000">)</font>
+                  <font color="#FF0000">}</font>
+                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
+                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
+                  c<font color="#990000">.</font>close
+                  shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
+              <font color="#FF0000">}</font>
+            <font color="#FF0000">}</font>
+          <font color="#FF0000">}</font>
+          shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
+        <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
+          <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
+          shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
+            <b><font color="#000000">server.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>ACCEPT<font color="#990000">,</font> cont<font color="#990000">)</font>
+          <font color="#FF0000">}</font>
+      <font color="#FF0000">}</font>
+      shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+
+  <b><font color="#0000FF">val</font></b> keys <b><font color="#0000FF">=</font></b> selector<font color="#990000">.</font>selectedKeys
+  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+    selector<font color="#990000">.</font>select
+    keys foreach <font color="#FF0000">{</font> k <b><font color="#0000FF">=&gt;</font></b>
+      <b><font color="#000000">k.interestOps</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">)</font>
+      k<font color="#990000">.</font>attachment<font color="#990000">.</font>asInstanceOf<font color="#990000">[</font>Function1<font color="#990000">[</font>Unit<font color="#990000">,</font> <b><font color="#000000">Unit]].apply</font></b><font color="#990000">(</font>Unit<font color="#990000">)</font>
+    <font color="#FF0000">}</font>
+    keys<font color="#990000">.</font>clear
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>大功告成，怎么样，感觉不错吧，这样一个逻辑非常清晰的 Echo Server 就做完了，所有麻花一样的回调过程都隐藏在 reset/shift 的过程中了。源代码在 <a href="https://gist.github.com/659295">这里</a> ，有兴趣可以研究一下。</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#functional programming-ref">functional programming <span>9</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

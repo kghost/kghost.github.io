@@ -1,0 +1,369 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>高阶流程控制语句（三）: delimited continuation</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>高阶流程控制语句（三）: delimited continuation </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>18 January 2012</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>In programming languages, a delimited continuation, composable continuation or partial continuation, is a "slice" of a continuation frame that has been reified into a function.</p>
+<p align="right">
+&#8212; Wikipedia
+</p>
+</blockquote>
+<p>这次使用 Scala 作为示范语言介绍 Delimited continuation, 因为 Scala 是我知道的除了括号语言(Lisp, Scheme 及其方言)之外, 唯一一个支持 Delimited continuation 的语言.</p>
+<p>按照惯例, 还是从 Fibonacci 函数开始, 这里定义一个 Ruby yield 风格的 Fibonacci 函数:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">def</font></b> <b><font color="#000000">fibonacci</font></b><font color="#990000">(</font>f<b><font color="#0000FF">:</font></b> BigDecimal <b><font color="#0000FF">=&gt;</font></b> Unit<font color="#990000">)</font> <font color="#FF0000">{</font>
+  <b><font color="#0000FF">var</font></b> <font color="#990000">(</font>i<font color="#990000">,</font> j<font color="#990000">)</font> <b><font color="#0000FF">=</font></b> <font color="#990000">(</font><b><font color="#000000">BigDecimal</font></b><font color="#990000">(</font><font color="#993399">1</font><font color="#990000">),</font> <b><font color="#000000">BigDecimal</font></b><font color="#990000">(</font><font color="#993399">1</font><font color="#990000">))</font>
+  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+    <b><font color="#000000">f</font></b><font color="#990000">(</font>j<font color="#990000">)</font>
+    <b><font color="#0000FF">val</font></b> t <b><font color="#0000FF">=</font></b> i <font color="#990000">+</font> j<font color="#990000">;</font> i <b><font color="#0000FF">=</font></b> j<font color="#990000">;</font> j <b><font color="#0000FF">=</font></b> t
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font>
+
+fibonacci <font color="#FF0000">{</font> println <b><font color="#0000FF">_</font></b> <font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>这个函数是一个高阶函数 <span class="footnote" id="_footnote_hof"><br>[Higher-order function: 参数或者返回值为函数的函数]<br></span>, 其参数 <strong>f</strong> 是一个能处理 BigDecimal 的函数. 虽然这个函数工作得非常好, 但是有几个致命缺点:</p>
+<ul>
+<li>
+<p>
+无法终止: 一旦开始遍历, 就没法停下来
+</p>
+</li>
+<li>
+<p>
+难以控制: 比如打印[100,10000)区间的 fibonacci 数, 或者打印第10~15个 fibonacci 数, 这种需求很难实现
+</p>
+</li>
+</ul>
+<p>如果我们能够实现一个 fibonacci 数的 Iterator, 通过 Scala 的 Iterator 库, 很容易就可以实现这些需求:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><i><font color="#9A1900">// print all fibonacci number inside [100,10000)</font></i>
+fibonacciIteritor
+  <font color="#990000">.</font><b><font color="#000000">dropWhile</font></b><font color="#990000">(</font><b><font color="#0000FF">_</font></b> <font color="#990000">&lt;</font> <font color="#993399">100</font><font color="#990000">)</font>
+  <font color="#990000">.</font><b><font color="#000000">takeWhile</font></b><font color="#990000">(</font><b><font color="#0000FF">_</font></b> <font color="#990000">&lt;</font> <font color="#993399">10000</font><font color="#990000">)</font>
+  <font color="#990000">.</font><b><font color="#000000">foreach</font></b><font color="#990000">(</font>println <b><font color="#0000FF">_</font></b><font color="#990000">)</font>
+
+<i><font color="#9A1900">// print the 10th ~ 15th fibonacci number</font></i>
+fibonacciIteritor
+  <font color="#990000">.</font><b><font color="#000000">slice</font></b><font color="#990000">(</font><font color="#993399">10</font><font color="#990000">,</font> <font color="#993399">15</font><font color="#990000">)</font>
+  <font color="#990000">.</font><b><font color="#000000">foreach</font></b><font color="#990000">(</font>println <b><font color="#0000FF">_</font></b><font color="#990000">)</font></tt></pre></td></tr></table>
+<p>现在就变个魔术, 把上面的 Ruby yield 风格的 fibonacci 函数, 变成一个 Iterator:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">object</font></b> fibonacciSeq <font color="#FF0000">{</font>
+  <b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
+  <b><font color="#0000FF">private</font></b> <b><font color="#0000FF">var</font></b> continuation<b><font color="#0000FF">:</font></b> Unit <b><font color="#0000FF">=&gt;</font></b> BigDecimal <b><font color="#0000FF">=</font></b> reset <font color="#FF0000">{</font>
+    <b><font color="#000000">shift</font></b><font color="#990000">(</font>identity<font color="#990000">[</font>Unit <b><font color="#0000FF">=&gt;</font></b> BigDecimal<font color="#990000">])</font>
+    <b><font color="#0000FF">var</font></b> <font color="#990000">(</font>i<font color="#990000">,</font> j<font color="#990000">)</font> <b><font color="#0000FF">=</font></b> <font color="#990000">(</font><b><font color="#000000">BigDecimal</font></b><font color="#990000">(</font><font color="#993399">1</font><font color="#990000">),</font> <b><font color="#000000">BigDecimal</font></b><font color="#990000">(</font><font color="#993399">1</font><font color="#990000">))</font>
+    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
+      shift <font color="#FF0000">{</font> <b><font color="#000000">k:</font></b> <font color="#990000">(</font>Unit <b><font color="#0000FF">=&gt;</font></b> BigDecimal<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b> continuation <b><font color="#0000FF">=</font></b> k<font color="#990000">;</font> j <font color="#FF0000">}</font> <i><font color="#9A1900">// f(j)</font></i>
+      <b><font color="#0000FF">val</font></b> t <b><font color="#0000FF">=</font></b> i <font color="#990000">+</font> j<font color="#990000">;</font> i <b><font color="#0000FF">=</font></b> j<font color="#990000">;</font> j <b><font color="#0000FF">=</font></b> t
+    <font color="#FF0000">}</font>
+    <b><font color="#0000FF">null</font></b> <i><font color="#9A1900">// unreachable code, trick the compiler's type system</font></i>
+  <font color="#FF0000">}</font>
+
+  <b><font color="#0000FF">def</font></b> next <b><font color="#0000FF">=</font></b> <b><font color="#000000">continuation</font></b><font color="#990000">()</font>
+<font color="#FF0000">}</font>
+
+<b><font color="#0000FF">val</font></b> fibonacciIteritor <b><font color="#0000FF">=</font></b> <b><font color="#000000">Iterator.continually</font></b><font color="#990000">(</font>fibonacciSeq<font color="#990000">.</font>next<font color="#990000">)</font></tt></pre></td></tr></table>
+<p>这段代码最关键的东西, 就是 reset, shift 这两个函数. 在 Scala 的语法规则中, 这两个函数仅仅是普通的高阶函数<span class="footnoteref"><br><a href="#_footnote_hof">[hof]</a><br></span>, 其参数就是后面的 { &#8230; } 部分. reset 函数接受一段代码作为其参数, shift 函数接受一个函数作为其参数, 下面是这两个函数的声明:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">def</font></b> <b><font color="#000000">reset[A,C]</font></b><font color="#990000">(</font>ctx<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b><font color="#990000">(</font>A <b><font color="#0000FF">@</font></b>cpsParam<font color="#990000">[</font>A<font color="#990000">,</font>C<font color="#990000">]))</font><b><font color="#0000FF">:</font></b> C
+<b><font color="#0000FF">def</font></b> <b><font color="#000000">shift[A,B,C](fun:</font></b> <font color="#990000">(</font>A <b><font color="#0000FF">=&gt;</font></b> B<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b> C<font color="#990000">)</font><b><font color="#0000FF">:</font></b> A <b><font color="#0000FF">@</font></b>cpsParam<font color="#990000">[</font>B<font color="#990000">,</font>C<font color="#990000">]</font></tt></pre></td></tr></table>
+<p>reset 函数定义了一个闭锁空间(其参数), 在这个空间里面, 会发生一些违背物理常识的事情. shift 就是这个闭锁空间中的凉宫春日, 可以自由自在地操作这个空间, 具体方式就是操作时间流动(程序流程). 当程序运行到 shift 函数的时候, 会中断闭锁空间内部程序的执行, 生成一个当前闭锁空间的 snapshot, 包含当前的调用堆栈等信息, 然后调用 shift 函数的参数, 当这个函数执行完之后, 程序*不会*从 shift 函数后面继续执行, 而是跳出闭锁空间, 从当初进入闭锁空间的地方继续执行. 比如下面这段代码:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>scala<font color="#990000">&gt;</font> reset <font color="#FF0000">{</font>
+     <font color="#990000">|</font>   shift <font color="#FF0000">{</font> <b><font color="#000000">k:</font></b> <font color="#990000">(</font>Unit <b><font color="#0000FF">=&gt;</font></b> Unit<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b>
+     <font color="#990000">|</font>     <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"get here"</font><font color="#990000">)</font>
+     <font color="#990000">|</font>   <font color="#FF0000">}</font>
+     <font color="#990000">|</font>   <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"never reach here"</font><font color="#990000">)</font>
+     <font color="#990000">|</font> <font color="#FF0000">}</font>
+get here</tt></pre></td></tr></table>
+<p>shift 函数的参数执行完之后, 跳出闭锁空间, 回到当初进入的地方, 所以 shift 参数的返回值, 就是 reset 的返回值:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>scala<font color="#990000">&gt;</font> <b><font color="#0000FF">val</font></b> result <b><font color="#0000FF">=</font></b> reset <font color="#FF0000">{</font>
+     <font color="#990000">|</font>   shift <font color="#FF0000">{</font> <b><font color="#000000">k:</font></b> <font color="#990000">(</font>Unit <b><font color="#0000FF">=&gt;</font></b> <font color="#009900">Int</font><font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b> <font color="#993399">1</font> <font color="#FF0000">}</font>
+     <font color="#990000">|</font>   <font color="#993399">2</font>
+     <font color="#990000">|</font> <font color="#FF0000">}</font>
+result<b><font color="#0000FF">:</font></b> <font color="#009900">Int</font> <b><font color="#0000FF">=</font></b> <font color="#993399">1</font></tt></pre></td></tr></table>
+<p>根据上面 shift 函数的定义, shift 函数的参数也是一个函数, 这个函数接受一个参数, 这个参数就是当前闭锁空间的 snapshot. 现在来关注一下这个 snapshot, 首先这个 snapshot 代表了一段程序(从当前 shift 函数返回开始到闭锁空间内剩下的程序流程), 所以这个 snapshot 一定是一个函数闭包, 既然是函数, 那么就必须有参数和返回值, snapshot 对象是在进入 shift 函数时生成的, 那么其入口也就是从当前 shift 返回开始, snapshot 函数的参数就是 shift 的返回值:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>scala<font color="#990000">&gt;</font> reset <font color="#FF0000">{</font>
+     <font color="#990000">|</font>   <b><font color="#0000FF">val</font></b> x <b><font color="#0000FF">=</font></b> shift <font color="#FF0000">{</font> <b><font color="#000000">snapshot:</font></b> <font color="#990000">(</font><font color="#009900">Int</font> <b><font color="#0000FF">=&gt;</font></b> Unit<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b>
+     <font color="#990000">|</font>     <b><font color="#000000">snapshot</font></b><font color="#990000">(</font><font color="#993399">1</font><font color="#990000">)</font>
+     <font color="#990000">|</font>     <b><font color="#000000">snapshot</font></b><font color="#990000">(</font><font color="#993399">5</font><font color="#990000">)</font>
+     <font color="#990000">|</font>     <b><font color="#000000">snapshot</font></b><font color="#990000">(</font><font color="#993399">25</font><font color="#990000">)</font>
+     <font color="#990000">|</font>   <font color="#FF0000">}</font>
+     <font color="#990000">|</font>   <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"shifted: "</font> <font color="#990000">+</font> x<font color="#990000">)</font>
+     <font color="#990000">|</font> <font color="#FF0000">}</font>
+shifted<b><font color="#0000FF">:</font></b> <font color="#993399">1</font>
+shifted<b><font color="#0000FF">:</font></b> <font color="#993399">5</font>
+shifted<b><font color="#0000FF">:</font></b> <font color="#993399">25</font></tt></pre></td></tr></table>
+<p>这里 snapshot 函数就捕捉了从 shift 返回开始, 到 reset 结束为止的程序流程, 即相当于:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">val</font></b> snapshot <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> argument<b><font color="#0000FF">:</font></b> <font color="#009900">Int</font> <b><font color="#0000FF">=&gt;</font></b>
+  <b><font color="#0000FF">val</font></b> x <b><font color="#0000FF">=</font></b> argument
+  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"shifted: "</font> <font color="#990000">+</font> x<font color="#990000">)</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>下面考察一下 snapshot 函数的返回值. reset 作为一个程序块, 必然有返回值, 既然 snapshot 捕捉了到 reset 为止的所有程序流程, 那么 snapshot 的返回值就应该是 reset 程序块的返回值:</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>scala<font color="#990000">&gt;</font> reset <font color="#FF0000">{</font>
+     <font color="#990000">|</font>   <b><font color="#0000FF">val</font></b> x <b><font color="#0000FF">=</font></b> shift <font color="#FF0000">{</font> <b><font color="#000000">snapshot:</font></b> <font color="#990000">(</font>Unit <b><font color="#0000FF">=&gt;</font></b> String<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b>
+     <font color="#990000">|</font>     <b><font color="#000000">println(snapshot</font></b><font color="#990000">())</font>
+     <font color="#990000">|</font>   <font color="#FF0000">}</font>
+     <font color="#990000">|</font>   <font color="#FF0000">"I'm the return value"</font>
+     <font color="#990000">|</font> <font color="#FF0000">}</font>
+I<font color="#FF0000">'m the return value</font></tt></pre></td></tr></table>
+<p>现在, 讲解了魔术的原理, 再回头看看上面那个 fibonacciSeq 实现, 应该知道其中变化了. 下次会介绍一些实际的应用场景</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#functional programming-ref">functional programming <span>9</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

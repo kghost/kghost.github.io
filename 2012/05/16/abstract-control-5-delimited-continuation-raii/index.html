@@ -1,0 +1,414 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>高阶流程控制语句（五）: 用 delimited continuation 实现 RAII </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>16 May 2012</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<h2><a name="_什么是raii"></a>什么是RAII？</h2>
+<p><a href="http://en.wikipedia.org/wiki/Resource_Acquisition_Is_Initialization">RAII</a> 就是在进入代码块的时候运行构造函数，在退出代码块的时候运行析构函数。C++ 原生支持 RAII：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">class</font></b> <font color="#008080">Resource</font> <font color="#FF0000">{</font>
+<b><font color="#0000FF">public</font></b><font color="#990000">:</font>
+    <b><font color="#000000">Resource</font></b><font color="#990000">()</font> <font color="#FF0000">{</font> init<font color="#990000">...;</font> <font color="#FF0000">}</font>
+    <font color="#990000">~</font><b><font color="#000000">Resource</font></b><font color="#990000">()</font> <font color="#FF0000">{</font> fini<font color="#990000">...;</font> <font color="#FF0000">}</font>
+<font color="#FF0000">}</font><font color="#990000">;</font>
+
+<font color="#009900">int</font> <b><font color="#000000">main</font></b><font color="#990000">()</font> <font color="#FF0000">{</font>
+    <font color="#008080">Resource</font> resource<font color="#990000">;</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<h2><a name="_raii_的实现_using"></a>RAII 的实现: using</h2>
+<p>C#有个语法糖 using，支持对 IDispose 接口的 RAII：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#000080">using</font></b> <font color="#990000">(</font><font color="#008080">MyResource</font> myRes <font color="#990000">=</font> <b><font color="#0000FF">new</font></b> <b><font color="#000000">MyResource</font></b><font color="#990000">())</font>
+<font color="#FF0000">{</font>
+    myRes<font color="#990000">.</font><b><font color="#000000">DoSomething</font></b><font color="#990000">();</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>展开成实际代码就是：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#008080">MyResource</font> myRes<font color="#990000">=</font> <b><font color="#0000FF">new</font></b> <b><font color="#000000">MyResource</font></b><font color="#990000">();</font>
+<b><font color="#0000FF">try</font></b>
+<font color="#FF0000">{</font>
+    myRes<font color="#990000">.</font><b><font color="#000000">DoSomething</font></b><font color="#990000">();</font>
+<font color="#FF0000">}</font>
+<b><font color="#0000FF">finally</font></b>
+<font color="#FF0000">{</font>
+    <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>myRes<font color="#990000">!=</font> <b><font color="#0000FF">null</font></b><font color="#990000">)</font> <font color="#990000">((</font>IDisposable<font color="#990000">)</font>myRes<font color="#990000">).</font><b><font color="#000000">Dispose</font></b><font color="#990000">();</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>Scala 可以自己实现 using 函数：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">def</font></b> using<font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> <font color="#FF0000">{</font> <b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> Unit <font color="#FF0000">}</font><font color="#990000">,</font> <b><font color="#000000">R]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> <b><font color="#000000">T)(block:</font></b> <font color="#990000">(</font>T<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b> R<font color="#990000">)</font> <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font>
+  <b><font color="#0000FF">var</font></b> res <b><font color="#0000FF">=</font></b> resource
+  <b><font color="#0000FF">try</font></b> <font color="#FF0000">{</font>
+    <b><font color="#000000">block</font></b><font color="#990000">(</font>res<font color="#990000">)</font>
+  <font color="#FF0000">}</font> <b><font color="#0000FF">finally</font></b> <font color="#FF0000">{</font>
+    <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>res <font color="#990000">!</font><b><font color="#0000FF">=</font></b> <b><font color="#0000FF">null</font></b><font color="#990000">)</font> res<font color="#990000">.</font>dispose
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>使用起来也跟 C# 的方法差不多：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">class</font></b> <font color="#008080">Res</font> <font color="#FF0000">{</font>
+  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"init"</font><font color="#990000">)</font>
+  <b><font color="#0000FF">def</font></b> dispose <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"fini"</font><font color="#990000">)</font> <font color="#FF0000">}</font>
+  <b><font color="#0000FF">def</font></b> work <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"work"</font><font color="#990000">)</font> <font color="#FF0000">}</font>
+<font color="#FF0000">}</font>
+
+<b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> <b><font color="#0000FF">_</font></b><font color="#990000">.</font>work <font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>这个实现有个麻烦的地方，如果多层 using 套用的话，代码会乱成一坨：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res1 <b><font color="#0000FF">=&gt;</font></b>
+  <b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res2 <b><font color="#0000FF">=&gt;</font></b>
+    <b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res3 <b><font color="#0000FF">=&gt;</font></b>
+      <b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res4 <b><font color="#0000FF">=&gt;</font></b>
+        doSomething
+      <font color="#FF0000">}</font>
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font>
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<h2><a name="_raii_的实现_reset_shift"></a>RAII 的实现: reset/shift</h2>
+<p>现在我们用 reset/shift 实现 RAII</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
+
+<b><font color="#0000FF">def</font></b> managed<font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> <font color="#FF0000">{</font> <b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> Unit <b><font color="#000000">}]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> T<font color="#990000">)</font><b><font color="#0000FF">:</font></b> T <b><font color="#0000FF">@</font></b>suspendable <b><font color="#0000FF">=</font></b>
+  shift <font color="#FF0000">{</font> k <b><font color="#0000FF">=&gt;</font></b>
+    <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> resource
+    <b><font color="#0000FF">try</font></b> <font color="#FF0000">{</font>
+      <b><font color="#000000">k</font></b><font color="#990000">(</font>res<font color="#990000">)</font>
+    <font color="#FF0000">}</font> <b><font color="#0000FF">finally</font></b> <font color="#FF0000">{</font>
+      res<font color="#990000">.</font>dispose
+    <font color="#FF0000">}</font>
+  <font color="#FF0000">}</font></tt></pre></td></tr></table>
+<p>与之前的 using 实现类似，但是 using 使用一个闭包 block 作为参数，这里没有使用闭包作为参数，而是使用了 shift 捕获了后续的代码块，赋给 shift 的参数 k，我们先调用 k 然后再调用 dispose，可以做到析构函数类似的效果。这样 managed 函数在使用的时候也比 using 方便很多，需要做的就是在用 reset 把变量的作用域包起来：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><b><font color="#0000FF">class</font></b> <font color="#008080">Res</font><font color="#990000">(</font>name<b><font color="#0000FF">:</font></b> String<font color="#990000">)</font> <font color="#FF0000">{</font>
+  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"init: "</font> <font color="#990000">+</font> name<font color="#990000">)</font>
+  <b><font color="#0000FF">def</font></b> dispose <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"fini: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
+  <b><font color="#0000FF">def</font></b> work <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"work: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
+<font color="#FF0000">}</font>
+
+reset <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"X"</font><font color="#990000">))</font>
+  res<font color="#990000">.</font>work
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>init: X
+work: X
+fini: X</code></pre>
+</td></tr></table>
+<p>这样使用多个资源也不会出现嵌套的问题了，而且会按照初始化相反的顺序进行析构：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>reset <font color="#FF0000">{</font>
+  <b><font color="#0000FF">val</font></b> res1 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"A"</font><font color="#990000">))</font>
+  <b><font color="#0000FF">val</font></b> res2 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"B"</font><font color="#990000">))</font>
+  <b><font color="#0000FF">val</font></b> res3 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"C"</font><font color="#990000">))</font>
+  <b><font color="#0000FF">val</font></b> res4 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"D"</font><font color="#990000">))</font>
+  res1<font color="#990000">.</font>work
+  res2<font color="#990000">.</font>work
+  res3<font color="#990000">.</font>work
+<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>init: A
+init: B
+init: C
+init: D
+work: A
+work: B
+work: C
+fini: D
+fini: C
+fini: B
+fini: A</code></pre>
+</td></tr></table>
+<h2><a name="_备注_scala_中_continuation_的使用"></a>备注: Scala 中 continuation 的使用</h2>
+<p>从官网下载 Scala 解压后 bin 目录下有名称为 scala 的可执行文件，如果要使用 continuation 必须添加参数 -P:continuations:enable，下面是以运行本文中的例子：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ <font color="#990000">./</font>scala <font color="#990000">-</font>P<b><font color="#0000FF">:</font></b>continuations<b><font color="#0000FF">:</font></b>enable
+Welcome to Scala version <font color="#993399">2.9</font><font color="#990000">.</font><font color="#993399">2</font> <font color="#990000">(</font>OpenJDK <font color="#993399">64</font><font color="#990000">-</font>Bit Server VM<font color="#990000">,</font> Java <font color="#993399">1.6</font><font color="#990000">.</font>0<b><font color="#0000FF">_</font></b><font color="#993399">24</font><font color="#990000">).</font>
+Type in expressions to have them evaluated<font color="#990000">.</font>
+Type <b><font color="#0000FF">:</font></b>help <b><font color="#0000FF">for</font></b> more information<font color="#990000">.</font>
+
+scala<font color="#990000">&gt;</font> <b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
+<b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
+
+scala<font color="#990000">&gt;</font> <b><font color="#0000FF">def</font></b> managed<font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> <font color="#FF0000">{</font> <b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> Unit <b><font color="#000000">}]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> T<font color="#990000">)</font><b><font color="#0000FF">:</font></b> T <b><font color="#0000FF">@</font></b>suspendable <b><font color="#0000FF">=</font></b>
+     <font color="#990000">|</font>   shift <font color="#FF0000">{</font> k <b><font color="#0000FF">=&gt;</font></b>
+     <font color="#990000">|</font>     <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> resource
+     <font color="#990000">|</font>     <b><font color="#0000FF">try</font></b> <font color="#FF0000">{</font>
+     <font color="#990000">|</font>       <b><font color="#000000">k</font></b><font color="#990000">(</font>res<font color="#990000">)</font>
+     <font color="#990000">|</font>     <font color="#FF0000">}</font> <b><font color="#0000FF">finally</font></b> <font color="#FF0000">{</font>
+     <font color="#990000">|</font>       res<font color="#990000">.</font>dispose
+     <font color="#990000">|</font>     <font color="#FF0000">}</font>
+     <font color="#990000">|</font>   <font color="#FF0000">}</font>
+managed<b><font color="#0000FF">:</font></b> <font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> AnyRef<font color="#FF0000">{</font><b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> <b><font color="#000000">Unit}]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> T<font color="#990000">)</font>T <b><font color="#0000FF">@</font></b>scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font>cpsParam<font color="#990000">[</font>Unit<font color="#990000">,</font>Unit<font color="#990000">]</font>
+
+scala<font color="#990000">&gt;</font> <b><font color="#0000FF">class</font></b> <font color="#008080">Res</font><font color="#990000">(</font>name<b><font color="#0000FF">:</font></b> String<font color="#990000">)</font> <font color="#FF0000">{</font>
+     <font color="#990000">|</font>   <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"init: "</font> <font color="#990000">+</font> name<font color="#990000">)</font>
+     <font color="#990000">|</font>   <b><font color="#0000FF">def</font></b> dispose <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"fini: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
+     <font color="#990000">|</font>   <b><font color="#0000FF">def</font></b> work <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"work: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
+     <font color="#990000">|</font> <font color="#FF0000">}</font>
+defined <b><font color="#0000FF">class</font></b> <font color="#008080">Res</font>
+
+scala<font color="#990000">&gt;</font> reset <font color="#FF0000">{</font>
+     <font color="#990000">|</font>   <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"X"</font><font color="#990000">))</font>
+     <font color="#990000">|</font>   res<font color="#990000">.</font>work
+     <font color="#990000">|</font> <font color="#FF0000">}</font>
+init<b><font color="#0000FF">:</font></b> X
+work<b><font color="#0000FF">:</font></b> X
+fini<b><font color="#0000FF">:</font></b> X
+
+scala<font color="#990000">&gt;</font></tt></pre></td></tr></table>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#functional programming-ref">functional programming <span>9</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

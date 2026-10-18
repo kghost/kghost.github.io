@@ -1,0 +1,339 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>使用fakeroot模拟root权限执行程序</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>使用fakeroot模拟root权限执行程序 </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>11 February 2011</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>最近从 <a href="http://tianchunbinghe.blog.163.com/">田春</a> 那里借来一本好书 <a href="http://books.google.com/books?id=Jzv3L2j6oqsC">ハッカー秘伝のテクニック100選</a> 里面各种奇技淫巧，其中有一章讲解了fakeroot的实现，比我自己总结清晰很多，就拿来翻译一下试试。</p>
+</blockquote>
+<h2><a name="_hack_57_使用fakeroot模拟root权限执行程序"></a>Hack #57: 使用fakeroot模拟root权限执行程序</h2>
+<h3><a name="_fakeroot是什么"></a>fakeroot是什么</h3>
+<p>例如Debian在生成package的时候，编译完之后，不能立刻在当前环境执行make install，需要执行make install DESTDIR=$(pwd)/debian/tmp把生成的文件安装到build目录的里面$(pwd)/debian/tmp。然后使用那个目录里面的全部内容生成Debian包（实际上包里面还会包含control和maintainer script等）。
+这个包里面的文件所有者必须是root，所以需要以root来执行打包命令。但是应该避免在制作Debian包的时候使用root权限。
+为了解决这个矛盾，fakeroot被开发出来了。在fakeroot环境中，操作文件就像使用root操作文件一样。但是，实际上系统中文件的权限还是原来的权限。</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ls
+foo
+$ ls -l
+total <font color="#993399">0</font>
+-rw-r--r-- <font color="#993399">1</font> kghost staff <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> foo
+$ fakeroot
+<i><font color="#9A1900"># id</font></i>
+<font color="#009900">uid</font><font color="#990000">=</font><font color="#993399">0</font><font color="#990000">(</font>root<font color="#990000">)</font> <font color="#009900">gid</font><font color="#990000">=</font><font color="#993399">0</font><font color="#990000">(</font>root<font color="#990000">)</font> <font color="#009900">groups</font><font color="#990000">=</font><font color="#993399">0</font><font color="#990000">(</font>root<font color="#990000">),</font><font color="#993399">50</font><font color="#990000">(</font>staff<font color="#990000">),</font><font color="#993399">100</font><font color="#990000">(</font>users<font color="#990000">)</font>
+<i><font color="#9A1900"># ls -l</font></i>
+total <font color="#993399">0</font>
+-rw-r--r-- <font color="#993399">1</font> root root <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> foo
+<i><font color="#9A1900"># touch bar</font></i>
+<i><font color="#9A1900"># ls -l</font></i>
+-rw-r--r-- <font color="#993399">1</font> root root <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> bar
+-rw-r--r-- <font color="#993399">1</font> root root <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> foo
+<i><font color="#9A1900"># chown www-data:www-data foo</font></i>
+<i><font color="#9A1900"># ls -l</font></i>
+total <font color="#993399">0</font>
+-rw-r--r-- <font color="#993399">1</font> root     root     <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> bar
+-rw-r--r-- <font color="#993399">1</font> www-data www-data <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> foo
+<i><font color="#9A1900"># exit</font></i>
+$ ls -l
+total <font color="#993399">0</font>
+-rw-r--r-- <font color="#993399">1</font> kghost staff <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> bar
+-rw-r--r-- <font color="#993399">1</font> kghost staff <font color="#993399">0</font> Feb <font color="#993399">11</font> <font color="#993399">14</font><font color="#990000">:</font><font color="#993399">17</font> foo</tt></pre></td></tr></table>
+<p>像这样执行fakeroot后会在fakeroot环境中启动一个shell。这个shell中就像拥有root权限一样。执行id(1)命令会提示为root，并且文件的所有者也会变成root。新生成的文件所有者也是root，还可以把现有文件的所有者改成其他人。
+但是实际上变更的只反应在fakeroot环境内部。退出fakeroot环境后就能看到实际上的文件属性。
+在制作Debian包的时候，需要使用root权限来执行某些命令。本来是应该使用sudo来运行这些命令的，但是通常情况下是使用fakeroot模拟root运行。</p>
+<h3><a name="_fakeroot的实现"></a>fakeroot的实现</h3>
+<p>fakeroot仅仅是简单的shell script。简单来说fakeroot做下面的事情。
+ * 启动faked，获取FAKEROOTKEY
+ * 设置环境变量FAKEROOTKEY，LD_LIBRARY_PATH，LD_PRELOAD。执行命令（默认是shell）</p>
+<p>faked是管理虚拟的文件所有者，文件权限信息的守护进程。
+在fakeroot中执行的命令会加载由LD_LIBRARY_PATH，LD_PRELOAD环境变量指定的一个动态链接库（/usr/lib/libfakeroot/libfakeroot-sysv.so）</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#009900">LD_LIBRARY_PATH</font><font color="#990000">=</font>/usr/lib/libfakeroot <font color="#009900">LD_PRELOAD</font><font color="#990000">=</font>libfakeroot-sysv<font color="#990000">.</font>so</tt></pre></td></tr></table>
+<p>libfakeroot-sysv.so导出了以下函数</p>
+<div>
+<table class="table">
+<caption><b>Table 1. </b>test</caption>
+<tbody>
+<tr>
+<td align="left" width="25%" valign="top"><p>getuid()</p></td>
+<td align="left" width="25%" valign="top"><p>geteuid()</p></td>
+<td align="left" width="25%" valign="top"><p>getguid()</p></td>
+<td align="left" width="25%" valign="top"><p>getegid()</p></td>
+</tr>
+<tr>
+<td align="left" width="25%" valign="top"><p>mknod()</p></td>
+<td align="left" width="25%" valign="top"><p></p></td>
+</tr>
+<tr>
+<td align="left" width="25%" valign="top"><p>chown()</p></td>
+<td align="left" width="25%" valign="top"><p>fchown()</p></td>
+<td align="left" width="25%" valign="top"><p>lchown()</p></td>
+<td align="left" width="25%" valign="top"><p></p></td>
+</tr>
+<tr>
+<td align="left" width="25%" valign="top"><p>chmod()</p></td>
+<td align="left" width="25%" valign="top"><p>fchmod()</p></td>
+<td align="left" width="25%" valign="top"><p></p></td>
+</tr>
+<tr>
+<td align="left" width="25%" valign="top"><p>mkdir()</p></td>
+<td align="left" width="25%" valign="top"><p></p></td>
+</tr>
+<tr>
+<td align="left" width="25%" valign="top"><p>lstat()</p></td>
+<td align="left" width="25%" valign="top"><p>fstat()</p></td>
+<td align="left" width="25%" valign="top"><p>stat()</p></td>
+<td align="left" width="25%" valign="top"><p></p></td>
+</tr>
+<tr>
+<td align="left" width="25%" valign="top"><p>unlink()</p></td>
+<td align="left" width="25%" valign="top"><p>remove()</p></td>
+<td align="left" width="25%" valign="top"><p>rmdir()</p></td>
+<td align="left" width="25%" valign="top"><p>rename()</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这些函数会使用FAKEROOTKEY与faked通讯，返回虚拟的所有者与权限信息。</p>
+<h3><a name="_usr_lib_libfakeroot_sysv_so"></a>/usr/lib/libfakeroot-sysv.so</h3>
+<p>与faked通讯的库文件是/usr/lib/libfakeroot/libfakeroot-sysv.so，但是/usr/lib/libfakeroot-sysv.so也是存在的。这个文件是在fakeroot中运行suid程序所必须的。
+fakeroot中会设定LD_LIBRARY_PATH环境变量。设定LD_LIBRARY_PATH后LD_PRELOAD就不需要是完整路径了。但是如果LD_PRELOAD不使用完整路径，suid的程序会忽略LD_LIBRARY_PATH而直接在/lib与/usr/lib中寻找LD_PRELOAD指定的库文件。如果LD_PRELOAD指定的文件没有找到这个suid的程序就会启动失败。所以会存在/usr/lib/libfakeroot-sysv.so这样一个suid的dummy库，在运行suid程序的时候通过LD_PRELOAD加载这个库，就跟没有加载任何东西一样，正常执行。
+ * 普通的程序
+        使用LD_LIBRARY_PATH=/usr/lib/libfakeroot LD_PRELOAD=libfakeroot-sysv.so，通过preload加载/usr/lib/libfakeroot/libfakeroot-sysv.so的与faked通讯
+ * suid的程序
+        无视LD_LIBRARY_PATH， 使用LD_PRELOAD=libfakeroot-sysv.so，通过preload加载/usr/lib/libfakeroot-sysv.so，因为这是一个dummy库，就与这个库不存在一样，程序正常执行。</p>
+<h3><a name="_总结"></a>总结</h3>
+<p>例如Debian生成package这样，在必须使用root的时候，使用fakeroot模拟root权限。fakeroot使用libfakeroot-sysv.so库文件中的函数与faked通讯管理文件权限信息。</p>
+<p>&#8212;&#8201;Fumitoshi Ukai</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#linux-ref">linux <span>5</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

@@ -1,0 +1,355 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>云峰的餐盒饭问题</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>云峰的餐盒饭问题 </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>12 December 2011</span>
+    </div>
+    <div class="content">
+      <script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [ ['$','$'] ],
+      processEscapes: true
+    }
+  });
+</script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML">
+</script>
+<div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>在云风的blog上看到一个 <a href="http://blog.codingnow.com/2011/12/probability.html">有趣的概率问题</a> , 用概率学分析一下这个问题&lt;/em&gt;</p>
+</blockquote>
+<h2><a name="_问题描述"></a>问题描述</h2>
+<p>有四份盒饭: 三份牛展, 一份是香菇, 我不知道我的盒饭是什么, 也不知道其他员工的盒饭是什么.
+请问:</p>
+<ul>
+<li>
+<p>
+我的盒饭是牛展的概率是多少
+</p>
+</li>
+<li>
+<p>
+如果员工A的盒饭是牛展, 请问我的盒饭是牛展的概率是多少
+</p>
+</li>
+<li>
+<p>
+如果员工A, B的盒饭都是牛展, 请问我的盒饭是牛展的概率是多少
+</p>
+</li>
+</ul>
+<h2><a name="_样本空间"></a>样本空间</h2>
+<p>分析离散概率问题最好的方法是把样本空间罗列出来:</p>
+<div>
+<table class="table">
+<thead>
+<tr>
+<th align="left" width="20%" valign="top">事件</th>
+<th align="left" width="20%" valign="top">我</th>
+<th align="left" width="20%" valign="top">员工A</th>
+<th align="left" width="20%" valign="top">员工B</th>
+<th align="left" width="20%" valign="top">员工C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left" width="20%" valign="top"><p>$E_1$</p></td>
+<td align="left" width="20%" valign="top"><p>香菇</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+</tr>
+<tr>
+<td align="left" width="20%" valign="top"><p>$E_2$</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>香菇</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+</tr>
+<tr>
+<td align="left" width="20%" valign="top"><p>$E_3$</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>香菇</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+</tr>
+<tr>
+<td align="left" width="20%" valign="top"><p>$E_4$</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>牛展</p></td>
+<td align="left" width="20%" valign="top"><p>香菇</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这里假设 $ E_1, E_2, E_3, E_4 $ 发生的概率是一样的, 都是1/4</p>
+<h2><a name="_事件"></a>事件</h2>
+<p>通过简单的查表操作就可以得到:</p>
+<blockquote>
+<p>$ P(I) = E_2∪E_3∪E_4, \{\ I = 我的盒饭是牛展 \} $
+$ P(A) = E_1∪E_3∪E_4, \{\ A = 员工A的盒饭是牛展 \} $
+$ P(B) = E_1∪E_4, \{\ B = 员工A, B的盒饭都是牛展 \} $</p>
+</blockquote>
+<h2><a name="_条件概率"></a>条件概率</h2>
+<p>条件概率就是事件A在另外一个事件B已经发生条件下的发生概率。条件概率表示为P(A|B)</p>
+<blockquote>
+<p>$P(A|B) = \frac{P(A \cap B)}{P(B)}$</p>
+</blockquote>
+<h2><a name="_计算结果"></a>计算结果</h2>
+<p>有了这些知识, 计算开始那三个问题就非常容易了</p>
+<ul>
+<li>
+<p>
+我的盒饭是牛展的概率是多少
+</p>
+</li>
+</ul>
+<blockquote>
+<p>$P(I) = \frac{E_{2} \bigcup E_{3} \bigcup E_{4}}{U} = \frac{3}{4}$</p>
+</blockquote>
+<ul>
+<li>
+<p>
+如果员工A的盒饭是牛展, 请问我的盒饭是牛展的概率是多少
+</p>
+</li>
+</ul>
+<blockquote>
+<p>$P(I|A) = \frac{( E_{2} \bigcup E_{3} \bigcup E_{4} ) \bigcap ( E_{1} \bigcup E_{3} \bigcup E_{4} )}{E_{1} \bigcup E_{3} \bigcup E_{4}} = \frac{( E_{3} \bigcup E_{4} )}{E_{1} \bigcup E_{3} \bigcup E_{4}} = \frac{2}{3}$</p>
+</blockquote>
+<ul>
+<li>
+<p>
+如果员工A, B的盒饭都是牛展, 请问我的盒饭是牛展的概率是多少
+</p>
+</li>
+</ul>
+<blockquote>
+<p>$P(I|B) = \frac{( E_{2} \bigcup E_{3} \bigcup E_{4} ) \bigcap ( E_{1} \bigcup E_{4} )}{E_{1} \bigcup E_{4}} = \frac{E_{4}}{E_{1} \bigcup E_{4}} = \frac{1}{2}$</p>
+</blockquote>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#math-ref">math <span>4</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

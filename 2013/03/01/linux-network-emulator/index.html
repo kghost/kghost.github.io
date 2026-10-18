@@ -1,0 +1,518 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>网络虚拟化技术（一）: Linux网络虚拟化</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>网络虚拟化技术（一）: Linux网络虚拟化 </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>01 March 2013</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<blockquote>
+<p>笔者现在在做云计算的网络设计，涉及到上百台服务器与交换机，在实测前必须进行原型测试，但是我只有一个工作用开发机，本文介绍一种方法，使用这一台机器模拟数十台服务器以及路由器的网络环境。</p>
+</blockquote>
+<p>Linux的网络虚拟化是LXC项目中的一个子项目，LXC包括文件系统虚拟化，进程空间虚拟化，用户虚拟化，网络虚拟化，等等 <span class="footnote"><br>[ <a href="http://lxc.sourceforge.net/index.php/about/kernel-namespaces/">LXC内核命门空间</a> ]<br></span>，这里使用LXC的网络虚拟化来模拟多个网络环境。</p>
+<h2><a name="_创建虚拟网络环境"></a>创建虚拟网络环境</h2>
+<p>使用命令</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns add net0</tt></pre></td></tr></table>
+<p>可以创建一个完全隔离的新网络环境，这个环境包括一个独立的网卡空间，路由表，ARP表，ip地址表，iptables，ebtables，等等。总之，与网络有关的组件都是独立的。</p>
+<blockquote>
+<p>ip命令需要root权限的，但是由于本文大量使用ip命令，于是笔者给ip命令添加了capability，使普通用户也能使用ip命令</p>
+</blockquote>
+<p>使用命令</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns list
+net0</tt></pre></td></tr></table>
+<p>可以看到我们刚才创建的网络环境</p>
+<h2><a name="_进入虚拟网络环境"></a>进入虚拟网络环境</h2>
+<p>使用命令</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 `<b><font color="#0000FF">command</font></b>`</tt></pre></td></tr></table>
+<p>我们可以在 net0 虚拟环境中运行任何命令</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 bash
+$ ip ad
+<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
+    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font></tt></pre></td></tr></table>
+<p>这样我们可以在新的网络环境中打开一个shell，可以看到，新的网络环境里面只有一个lo设备，并且这个lo设备与外面的lo设备是不同的，之间不能互相通讯。</p>
+<h2><a name="_连接两个网络环境"></a>连接两个网络环境</h2>
+<p>新的网络环境里面没有任何网络设备，并且也无法和外部通讯，就是一个孤岛，通过下面介绍的这个方法可以把两个网络环境连起来，简单的说，就是在两个网络环境之间拉一根网线</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns add net1</tt></pre></td></tr></table>
+<p>先创建另一个网络环境net1，我们的目标是把net0与net1连起来</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip link add <b><font color="#0000FF">type</font></b> veth
+$ ip ad
+<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
+    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
+<font color="#993399">81</font><font color="#990000">:</font> veth0<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
+    link/ether <font color="#993399">12</font><font color="#990000">:</font><font color="#993399">39</font><font color="#990000">:</font><font color="#993399">09</font><font color="#990000">:</font><font color="#993399">81</font><font color="#990000">:</font>3a<font color="#990000">:</font>dd brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff
+<font color="#993399">82</font><font color="#990000">:</font> veth1<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
+    link/ether <font color="#993399">32</font><font color="#990000">:</font>4f<font color="#990000">:</font>fd<font color="#990000">:</font>cc<font color="#990000">:</font><font color="#993399">79</font><font color="#990000">:</font>1b brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff</tt></pre></td></tr></table>
+<p>这里创建连一对veth虚拟网卡，类似pipe，发给veth0的数据包veth1那边会收到，发给veth1的数据包veth0会收到。就相当于给机器安装了两个网卡，并且之间用网线连接起来了</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip link <b><font color="#0000FF">set</font></b> veth0 netns net0
+$ ip link <b><font color="#0000FF">set</font></b> veth1 netns net1</tt></pre></td></tr></table>
+<p>这两条命令的意思就是把veth0移动到net0环境里面，把veth1移动到net1环境里面，我们看看结果</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip ad
+<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
+    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
+$ ip netns <b><font color="#0000FF">exec</font></b> net0 ip ad
+<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
+    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
+<font color="#993399">81</font><font color="#990000">:</font> veth0<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
+    link/ether <font color="#993399">12</font><font color="#990000">:</font><font color="#993399">39</font><font color="#990000">:</font><font color="#993399">09</font><font color="#990000">:</font><font color="#993399">81</font><font color="#990000">:</font>3a<font color="#990000">:</font>dd brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff
+$ ip netns <b><font color="#0000FF">exec</font></b> net1 ip ad
+<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
+    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
+<font color="#993399">82</font><font color="#990000">:</font> veth1<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
+    link/ether <font color="#993399">32</font><font color="#990000">:</font>4f<font color="#990000">:</font>fd<font color="#990000">:</font>cc<font color="#990000">:</font><font color="#993399">79</font><font color="#990000">:</font>1b brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff</tt></pre></td></tr></table>
+<p>veth0 veth1已经在我们的环境里面消失了，并且分别出现在net0与net1里面。下面我们简单测试一下net0与net1的联通性</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 ip link <b><font color="#0000FF">set</font></b> veth0 up
+$ ip netns <b><font color="#0000FF">exec</font></b> net0 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.1</font><font color="#990000">/</font><font color="#993399">24</font> dev veth0
+$ ip netns <b><font color="#0000FF">exec</font></b> net1 ip link <b><font color="#0000FF">set</font></b> veth1 up
+$ ip netns <b><font color="#0000FF">exec</font></b> net1 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">/</font><font color="#993399">24</font> dev veth1</tt></pre></td></tr></table>
+<p>分别配置好两个设备，然后用ping测试一下联通性：</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 ping -c <font color="#993399">3</font> <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font>
+PING <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> <font color="#990000">(</font><font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">)</font> <font color="#993399">56</font><font color="#990000">(</font><font color="#993399">84</font><font color="#990000">)</font> bytes of data<font color="#990000">.</font>
+<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">1</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.101</font> ms
+<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">2</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.057</font> ms
+<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">3</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.048</font> ms
+
+--- <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> ping statistics ---
+<font color="#993399">3</font> packets transmitted<font color="#990000">,</font> <font color="#993399">3</font> received<font color="#990000">,</font> <font color="#993399">0</font><font color="#990000">%</font> packet loss<font color="#990000">,</font> time 1999ms
+rtt min/avg/max/mdev <font color="#990000">=</font> <font color="#993399">0.048</font><font color="#990000">/</font><font color="#993399">0.068</font><font color="#990000">/</font><font color="#993399">0.101</font><font color="#990000">/</font><font color="#993399">0.025</font> ms</tt></pre></td></tr></table>
+<h2><a name="_一个稍微复杂的网络环境"></a>一个稍微复杂的网络环境</h2>
+<div>
+<img style="border-image: none 0; padding: 0; margin: 0;" alt="2013-02-29-linux-network-emulator__1.png"
+src="data:image/png;base64,
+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
+K04lAAAAAElFTkSuQmCC">
+</div>
+<p>创建虚拟网络环境并且连接网线</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>ip netns add net0
+ip netns add net1
+ip netns add bridge
+ip link add <b><font color="#0000FF">type</font></b> veth
+ip link <b><font color="#0000FF">set</font></b> dev veth0 name net0-bridge netns net0
+ip link <b><font color="#0000FF">set</font></b> dev veth1 name bridge-net<font color="#993399">0</font> netns bridge
+ip link add <b><font color="#0000FF">type</font></b> veth
+ip link <b><font color="#0000FF">set</font></b> dev veth0 name net1-bridge netns net1
+ip link <b><font color="#0000FF">set</font></b> dev veth1 name bridge-net<font color="#993399">1</font> netns bridge</tt></pre></td></tr></table>
+<p>在bridge中创建并且设置br设备</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>ip netns <b><font color="#0000FF">exec</font></b> bridge brctl addbr br
+ip netns <b><font color="#0000FF">exec</font></b> bridge ip link <b><font color="#0000FF">set</font></b> dev br up
+ip netns <b><font color="#0000FF">exec</font></b> bridge ip link <b><font color="#0000FF">set</font></b> dev bridge-net<font color="#993399">0</font> up
+ip netns <b><font color="#0000FF">exec</font></b> bridge ip link <b><font color="#0000FF">set</font></b> dev bridge-net<font color="#993399">1</font> up
+ip netns <b><font color="#0000FF">exec</font></b> bridge brctl addif br bridge-net<font color="#993399">0</font>
+ip netns <b><font color="#0000FF">exec</font></b> bridge brctl addif br bridge-net<font color="#993399">1</font></tt></pre></td></tr></table>
+<p>然后配置两个虚拟环境的网卡</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>ip netns <b><font color="#0000FF">exec</font></b> net0 ip link <b><font color="#0000FF">set</font></b> dev net0-bridge up
+ip netns <b><font color="#0000FF">exec</font></b> net0 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.1</font><font color="#990000">/</font><font color="#993399">24</font> dev net0-bridge</tt></pre></td></tr></table>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>ip netns <b><font color="#0000FF">exec</font></b> net1 ip link <b><font color="#0000FF">set</font></b> dev net1-bridge up
+ip netns <b><font color="#0000FF">exec</font></b> net1 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">/</font><font color="#993399">24</font> dev net1-bridge</tt></pre></td></tr></table>
+<p>测试</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 ping -c <font color="#993399">3</font> <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font>
+PING <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> <font color="#990000">(</font><font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">)</font> <font color="#993399">56</font><font color="#990000">(</font><font color="#993399">84</font><font color="#990000">)</font> bytes of data<font color="#990000">.</font>
+<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">1</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.121</font> ms
+<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">2</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.072</font> ms
+<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">3</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.069</font> ms
+
+--- <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> ping statistics ---
+<font color="#993399">3</font> packets transmitted<font color="#990000">,</font> <font color="#993399">3</font> received<font color="#990000">,</font> <font color="#993399">0</font><font color="#990000">%</font> packet loss<font color="#990000">,</font> time 1999ms
+rtt min/avg/max/mdev <font color="#990000">=</font> <font color="#993399">0.069</font><font color="#990000">/</font><font color="#993399">0.087</font><font color="#990000">/</font><font color="#993399">0.121</font><font color="#990000">/</font><font color="#993399">0.025</font> ms</tt></pre></td></tr></table>
+<h2><a name="_配置lldpd检查线路链接情况"></a>配置lldpd检查线路链接情况</h2>
+<p>随着虚拟网络环境增加，环境中网卡数量也在不断增加，经常会忘记环境中哪些网卡连接到哪里，通过 lldp <span class="footnote"><br>[ <a href="http://en.wikipedia.org/wiki/Link_Layer_Discovery_Protocol">Link Layer Discovery Protocol</a> ]<br></span> 协议，我们可以清楚看到每个网卡连接到了哪些环境中的哪个网卡。</p>
+<p>github 上有一个 lldp 在 linux 下的开源实现 <span class="footnote"><br>[ <a href="https://github.com/vincentbernat/lldpd">implementation of IEEE 802.1ab (LLDP)</a> ]<br></span>，通过在每个环境中起一个 lldp daemon，我们就可以实时查看每个网卡的连接情况</p>
+<p><b>Bridge 上 lldp 的数据</b></p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
+<pre><code>$ lldpcli show neighbors
+
+LLDP neighbors:
+
+Interface:    bridge-net0, via: LLDP, RID: 2, Time: 0 day, 00:06:53
+  Chassis:
+    ChassisID:    mac 82:be:2a:ec:70:69
+    SysName:      localhost
+    SysDescr:     net0
+    Capability:   Bridge, off
+    Capability:   Router, off
+    Capability:   Wlan, off
+  Port:
+    PortID:       mac 82:be:2a:ec:70:69
+    PortDescr:    net0-bridge
+
+Interface:    bridge-net1, via: LLDP, RID: 1, Time: 0 day, 00:06:53
+  Chassis:
+    ChassisID:    mac b2:34:28:b1:be:49
+    SysName:      localhost
+    SysDescr:     net1
+    Capability:   Bridge, off
+    Capability:   Router, off
+    Capability:   Wlan, off
+  Port:
+    PortID:       mac b2:34:28:b1:be:49
+    PortDescr:    net1-bridge</code></pre>
+</td></tr></table>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#linux-ref">linux <span>5</span></a></li>
+     
+    	<li><a href="/tags.html#networking-ref">networking <span>2</span></a></li>
+     
+    	<li><a href="/tags.html#cloud networking-ref">cloud networking <span>2</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2012/10/16/understand-functional-programming/" title="理解函数语言">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+

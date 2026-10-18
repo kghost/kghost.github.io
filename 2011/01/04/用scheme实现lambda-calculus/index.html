@@ -1,0 +1,264 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>用scheme实现lambda-calculus</title>
+    
+    <meta name="author" content="Zang MingJie">
+
+    <!-- Enable responsive viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
+    <!--[if lt IE 9]>
+      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <!-- Le styles -->
+    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
+    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Asciidoc -->
+    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
+    <script type="text/javascript">
+        asciidoc.install();
+    </script>
+
+    <!-- Le fav and touch icons -->
+  <!-- Update these with your own images
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
+  -->
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    
+
+
+  <script type="text/javascript">
+  var _gaq = _gaq || [];
+  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
+  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
+  _gaq.push(['_setAccount', 'UA-20570375-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="container-narrow">
+          <a class="brand" href="/">Yume</a>
+          <ul class="nav">
+            
+            
+            
+
+
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/archive/">Archive</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/categories/">Categories</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/pages/">Pages</a></li>
+      	
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+      	
+      	<li><a href="/tags/">Tags</a></li>
+      	
+      
+    
+  
+
+
+
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-narrow">
+
+      <div class="content">
+        
+
+<div class="page-header">
+  <h1>用scheme实现lambda-calculus </h1>
+</div>
+
+<div class="row-fluid post-full">
+  <div class="span12">
+    <div class="date">
+      <span>04 January 2011</span>
+    </div>
+    <div class="content">
+      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+
+<p>
+</p>
+<a name="preamble"></a>
+<p><a href="http://en.wikipedia.org/wiki/Church_numeral">church number</a> 里面 <a href="http://en.wikipedia.org/wiki/Church_numeral#Computation_with_Church_numerals">pred</a> 实在让人看得头痛， 用scheme实现一下，立刻变得容易理解了（真的容易理解么？！)</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#FF0000">(</font><b><font color="#0000FF">define</font></b> <b><font color="#000000">pred</font></b>
+  <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>n<font color="#FF0000">)</font>
+    <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>f<font color="#FF0000">)</font>
+      <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>x<font color="#FF0000">)</font>
+        <font color="#FF0000">(((</font>n <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>g<font color="#FF0000">)</font>
+               <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>h<font color="#FF0000">)</font>
+                 <font color="#FF0000">(</font>h <font color="#FF0000">(</font>g f<font color="#FF0000">)))))</font>
+          <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>u<font color="#FF0000">)</font> x<font color="#FF0000">))</font>
+         <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>u<font color="#FF0000">)</font> u<font color="#FF0000">))))))</font>
+
+<font color="#FF0000">(</font><b><font color="#0000FF">define</font></b> <font color="#FF0000">(</font><b><font color="#000000">church</font></b> n<font color="#FF0000">)</font>
+  <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>f<font color="#FF0000">)</font>
+    <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>x<font color="#FF0000">)</font>
+      <font color="#FF0000">(</font><b><font color="#0000FF">if</font></b> <font color="#FF0000">(</font>= n <font color="#993399">0</font><font color="#FF0000">)</font>
+        x
+        <font color="#FF0000">(((</font>church <font color="#FF0000">(</font><font color="#993399">1</font>- n<font color="#FF0000">))</font> f<font color="#FF0000">)</font> <font color="#FF0000">(</font>f x<font color="#FF0000">))))))</font>
+
+<font color="#FF0000">(</font>write `<font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>f<font color="#FF0000">)</font>
+             <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>x<font color="#FF0000">)</font>
+                   ,<font color="#FF0000">(((</font>pred <font color="#FF0000">(</font>church <font color="#993399">5</font><font color="#FF0000">))</font> <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>x<font color="#FF0000">)</font> <font color="#FF0000">(</font>list 'f x<font color="#FF0000">)))</font> 'x<font color="#FF0000">))))</font></tt></pre></td></tr></table>
+<p>在guile里面跑了一下，效果不错，结果是</p>
+<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
+by Lorenzo Bettini
+http://www.lorenzobettini.it
+http://www.gnu.org/software/src-highlite -->
+<pre><tt><font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>f<font color="#FF0000">)</font> <font color="#FF0000">(</font><b><font color="#0000FF">lambda</font></b> <font color="#FF0000">(</font>x<font color="#FF0000">)</font> <font color="#FF0000">(</font>f <font color="#FF0000">(</font>f <font color="#FF0000">(</font>f <font color="#FF0000">(</font>f x<font color="#FF0000">))))))</font></tt></pre></td></tr></table>
+<p>正好是church number 4</p>
+</div>
+<div id="footnotes"><hr></div>
+
+    </div>
+
+    
+
+  
+    <ul class="tag_box inline">
+      <li><i class="icon-tags"></i></li>
+      
+      
+
+
+  
+     
+    	<li><a href="/tags.html#functional programming-ref">functional programming <span>9</span></a></li>
+    
+  
+
+
+
+    </ul>
+    
+
+    <hr>
+    <div class="pagination">
+      <ul>
+      
+        <li class="prev"><a href="/2011/01/03/hello-world/" title="Hello World">&larr; Previous</a></li>
+      
+        <li><a href="/archive.html">Archive</a></li>
+      
+        <li class="next"><a href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">Next &rarr;</a></li>
+      
+      </ul>
+    </div>
+    <hr>
+    
+
+
+  <div id="disqus_thread"></div>
+<script type="text/javascript">
+    
+    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
+    
+    /* * * DON'T EDIT BELOW THIS LINE * * */
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+
+
+
+
+  </div>
+</div>
+
+
+      </div>
+      <hr>
+      <footer>
+        <p>&copy; 2026 Zang MingJie
+          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
+          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
+        </p>
+      </footer>
+
+    </div>
+
+  </body>
+</html>
+
