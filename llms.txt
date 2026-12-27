@@ -14,7 +14,6 @@ layout: null
 ## Navigation
 
 - [Home]({{ site.production_url }}/)
-- [Archive]({{ site.production_url }}/archive/)
 - [Categories]({{ site.production_url }}/categories/)
 - [Tags]({{ site.production_url }}/tags/)
 

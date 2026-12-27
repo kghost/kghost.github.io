@@ -1,0 +1,40 @@
+<article class="md-article">
+  <header class="md-article-header">
+    <h1 class="md-article-title">{{ page.title }}</h1>
+    {% if page.tagline %}<p class="md-page-subtitle">{{ page.tagline }}</p>{% endif %}
+    <div class="md-article-meta">
+      <span class="md-meta-pill">{{ page.date | date: "%Y-%m-%d" }}</span>
+      {% if page.tags and page.tags.size > 0 %}
+        {% for tag in page.tags %}
+          <a class="md-chip md-chip--sm" href="{{ BASE_PATH }}/tags/#{{ tag }}-ref">{{ tag }}</a>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="md-content">
+    {{ content }}
+  </div>
+
+  <nav class="md-post-nav" aria-label="Post navigation">
+    {% if page.previous %}
+      <a class="md-nav-card md-nav-card--prev" href="{{ BASE_PATH }}{{ page.previous.url }}">
+        <span class="md-nav-card__eyebrow">&larr; 上一篇</span>
+        <span class="md-nav-card__title">{{ page.previous.title }}</span>
+      </a>
+    {% else %}
+      <span class="md-nav-card md-nav-card--empty"></span>
+    {% endif %}
+
+    {% if page.next %}
+      <a class="md-nav-card md-nav-card--next" href="{{ BASE_PATH }}{{ page.next.url }}">
+        <span class="md-nav-card__eyebrow">下一篇 &rarr;</span>
+        <span class="md-nav-card__title">{{ page.next.title }}</span>
+      </a>
+    {% else %}
+      <span class="md-nav-card md-nav-card--empty"></span>
+    {% endif %}
+  </nav>
+
+  {% include JB/comments %}
+</article>

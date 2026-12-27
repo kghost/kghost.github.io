@@ -1,10 +1,28 @@
 ---
 layout: page
-title : 404 Not Found
-header : Page Not Found
+title: 404 Not Found
+hide_header: true
 permalink: /404.html
 ---
 {% include JB/setup %}
 
-{% assign posts_collate = site.posts %}
-{% include JB/posts_collate %}
+<section class="md-empty-state">
+  <div class="md-empty-state__code">404</div>
+  <h1 class="md-empty-state__title">页面未找到</h1>
+  <p class="md-empty-state__desc">你访问的链接可能已移动或不存在。</p>
+  <a class="md-btn md-btn--filled" href="{{ HOME_PATH }}">返回首页</a>
+</section>
+
+<section class="md-section">
+  <h2 class="md-section-title">最近文章</h2>
+  <ul class="md-list-card">
+    {% for post in site.posts limit: 6 %}
+    <li class="md-list-item">
+      <a class="md-list-item__link" href="{{ BASE_PATH }}{{ post.url }}">
+        <span class="md-list-item__title">{{ post.title }}</span>
+        <time class="md-list-item__meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

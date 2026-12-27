@@ -1,21 +1,37 @@
 ---
 layout: page
-title: Tags
-header: Posts By Tag
+title: 标签
+tagline: 按标签浏览文章
 group: navigation
 ---
 {% include JB/setup %}
 
-<ul class="tag_box inline">
-  {% assign tags_list = site.tags %}  
-  {% include JB/tags_list %}
-</ul>
+<div class="md-chip-group">
+  {% for tag in site.tags %}
+  <a class="md-chip" href="#{{ tag[0] }}-ref">
+    <span>{{ tag[0] }}</span>
+    <span class="md-chip__count">{{ tag[1].size }}</span>
+  </a>
+  {% endfor %}
+</div>
 
-
-{% for tag in site.tags %} 
-  <h2 id="{{ tag[0] }}-ref">{{ tag[0] }}</h2>
-  <ul>
-    {% assign pages_list = tag[1] %}  
-    {% include JB/pages_list %}
-  </ul>
-{% endfor %}
+<div class="md-archive">
+  {% for tag in site.tags %}
+  <section class="md-archive-group" id="{{ tag[0] }}-ref">
+    <div class="md-archive-group__header">
+      <h2 class="md-archive-year">{{ tag[0] }}</h2>
+      <span class="md-badge">{{ tag[1].size }}</span>
+    </div>
+    <ul class="md-list-card">
+      {% for post in tag[1] %}
+      <li class="md-list-item">
+        <a class="md-list-item__link" href="{{ BASE_PATH }}{{ post.url }}">
+          <span class="md-list-item__title">{{ post.title }}</span>
+          <time class="md-list-item__meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
