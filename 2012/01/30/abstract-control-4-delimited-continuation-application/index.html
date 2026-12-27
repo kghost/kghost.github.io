@@ -1,58 +1,48 @@
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
-    <title>高阶流程控制语句（四）: 实战 delimited continuation</title>
+    <title>高阶流程控制语句（四）: 实战 delimited continuation - Yume</title>
     
     <meta name="author" content="Zang MingJie">
-
-    <!-- Enable responsive viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
 
-    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <!-- Le styles -->
-    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
-    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
-
-    <!-- Asciidoc -->
-    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
-    <script type="text/javascript">
-        asciidoc.install();
+    <!-- Apply saved theme before paint to avoid flash -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
     </script>
 
-    <!-- Le fav and touch icons -->
-  <!-- Update these with your own images
-    <link rel="shortcut icon" href="images/favicon.ico">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
-  -->
+    <!-- MD3 styles & dual light/dark Rouge syntax highlighting -->
+    <link href="/assets/themes/md3/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/assets/themes/md3/css/syntax.css" rel="stylesheet" type="text/css" media="all">
+
+    
 
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
 
+    <!-- canonical URL (primary site) -->
+    <link rel="canonical" href="https://blog.kghost.info/2012/01/30/abstract-control-4-delimited-continuation-application/">
+
     
 
 
-  <script type="text/javascript">
-  var _gaq = _gaq || [];
-  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
-  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
-  _gaq.push(['_setAccount', 'UA-20570375-1']);
-  _gaq.push(['_trackPageview']);
-
-  (function() {
-    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-  })();
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV2NXRSYWB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZV2NXRSYWB');
 </script>
 
 
@@ -61,448 +51,600 @@
   </head>
 
   <body>
-    <div class="navbar">
-      <div class="navbar-inner">
-        <div class="container-narrow">
-          <a class="brand" href="/">Yume</a>
-          <ul class="nav">
-            
-            
-            
+    <div class="md-shell">
+      <div class="md-drawer-scrim" id="md-drawer-scrim"></div>
 
-
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/archive/">Archive</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/categories/">Categories</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/pages/">Pages</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/tags/">Tags</a></li>
-      	
-      
-    
-  
-
-
-
-          </ul>
+      <!-- MD3 Navigation Drawer: permanent on desktop (>= 840px), modal on mobile -->
+      <aside class="md-drawer" id="md-drawer" aria-label="Post timeline navigation">
+        <div class="md-drawer__header">
+          <a class="md-drawer__brand" href="/">
+            <span class="md-brand-mark">Y</span>
+            <span class="md-drawer__brand-text">Yume</span>
+          </a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
         </div>
-      </div>
-    </div>
 
-    <div class="container-narrow">
+        <nav class="md-drawer__quick-links" aria-label="Quick links">
+          <a class="md-quick-pill" href="/">首页</a>
+          <a class="md-quick-pill" href="/tags/">标签</a>
+        </nav>
 
-      <div class="content">
+        <nav class="md-drawer__timeline" aria-label="Timeline">
+          
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2013</span>
+              <span class="md-timeline-year__count">4</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/05/30/sliding-puzzle/" title="滑块游戏">
+                  <time class="md-timeline-item__date" datetime="2013-05-30T00:00:00+00:00">05-30</time>
+                  <span class="md-timeline-item__title">滑块游戏</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">
+                  <time class="md-timeline-item__date" datetime="2013-04-27T00:00:00+00:00">04-27</time>
+                  <span class="md-timeline-item__title">多线程程序中使用 Fork/Exec</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">
+                  <time class="md-timeline-item__date" datetime="2013-03-27T00:00:00+00:00">03-27</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/01/linux-network-emulator/" title="网络虚拟化技术（一）: Linux网络虚拟化">
+                  <time class="md-timeline-item__date" datetime="2013-03-01T00:00:00+00:00">03-01</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（一）: Linux网络虚拟化</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2012</span>
+              <span class="md-timeline-year__count">6</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/10/16/understand-functional-programming/" title="理解函数语言">
+                  <time class="md-timeline-item__date" datetime="2012-10-16T00:00:00+00:00">10-16</time>
+                  <span class="md-timeline-item__title">理解函数语言</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/08/20/tty-multi-tasking/" title="Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）">
+                  <time class="md-timeline-item__date" datetime="2012-08-20T00:00:00+00:00">08-20</time>
+                  <span class="md-timeline-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">
+                  <time class="md-timeline-item__date" datetime="2012-06-25T00:00:00+00:00">06-25</time>
+                  <span class="md-timeline-item__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">
+                  <time class="md-timeline-item__date" datetime="2012-05-16T00:00:00+00:00">05-16</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item is-active" href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-30T00:00:00+00:00">01-30</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-18T00:00:00+00:00">01-18</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（三）: delimited continuation</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2011</span>
+              <span class="md-timeline-year__count">11</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-12-20T00:00:00+00:00">12-20</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（二）: stackful coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/probability-problem/" title="云峰的餐盒饭问题">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">云峰的餐盒饭问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">for loop is EVIL !!</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/11/15/abstract-control-1-stackless-coroutine/" title="高阶流程控制语句（一）： stackless coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-11-15T00:00:00+00:00">11-15</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（一）： stackless coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">
+                  <time class="md-timeline-item__date" datetime="2011-10-31T00:00:00+00:00">10-31</time>
+                  <span class="md-timeline-item__title">Call/CC与Node.js</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">
+                  <time class="md-timeline-item__date" datetime="2011-07-08T00:00:00+00:00">07-08</time>
+                  <span class="md-timeline-item__title">整理背包问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">
+                  <time class="md-timeline-item__date" datetime="2011-03-03T00:00:00+00:00">03-03</time>
+                  <span class="md-timeline-item__title">自己动手修改Android程序 - twicca改造</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">
+                  <time class="md-timeline-item__date" datetime="2011-02-11T00:00:00+00:00">02-11</time>
+                  <span class="md-timeline-item__title">使用fakeroot模拟root权限执行程序</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">
+                  <time class="md-timeline-item__date" datetime="2011-01-05T00:00:00+00:00">01-05</time>
+                  <span class="md-timeline-item__title">用矩阵解概率问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">
+                  <time class="md-timeline-item__date" datetime="2011-01-04T00:00:00+00:00">01-04</time>
+                  <span class="md-timeline-item__title">用scheme实现lambda-calculus</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/03/hello-world/" title="Hello World">
+                  <time class="md-timeline-item__date" datetime="2011-01-03T00:00:00+00:00">01-03</time>
+                  <span class="md-timeline-item__title">Hello World</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+        </nav>
+      </aside>
+
+      <div class="md-main-pane">
+        <!-- Mobile: MD3 Small Top App Bar (< 840px) -->
+        <header class="md-top-app-bar">
+          <button type="button" class="md-icon-btn" id="md-drawer-open" aria-label="Open navigation drawer" title="打开目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <a class="md-top-app-bar__title" href="/">Yume</a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </header>
+
+        <main class="md-container">
+          
+
+<article class="md-article">
+  <header class="md-article-header">
+    <h1 class="md-article-title">高阶流程控制语句（四）: 实战 delimited continuation</h1>
+    
+    <div class="md-article-meta">
+      <span class="md-meta-pill">2012-01-30</span>
+      
         
-
-<div class="page-header">
-  <h1>高阶流程控制语句（四）: 实战 delimited continuation </h1>
-</div>
-
-<div class="row-fluid post-full">
-  <div class="span12">
-    <div class="date">
-      <span>30 January 2012</span>
+          <a class="md-chip md-chip--sm" href="/tags/#functional programming-ref">functional programming</a>
+        
+      
     </div>
-    <div class="content">
-      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+  </header>
 
-<p>
-</p>
-<a name="preamble"></a>
-<blockquote>
-<p>前面大量篇幅介绍了很多理论知识，这次介绍一下 delimited continuation 的一个应用，使用 Scala 的 reset/shift 实现一个单线程的 Echo Server</p>
+  <div class="md-content">
+    <blockquote>
+  <p>前面大量篇幅介绍了很多理论知识，这次介绍一下 delimited continuation 的一个应用，使用 Scala 的 reset/shift 实现一个单线程的 Echo Server</p>
 </blockquote>
+
 <p>首先看一下下面这段代码：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
-  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
-  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
-    server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-      <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
-        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-        <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
-          <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
-          <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-            <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-              <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-              bb<font color="#990000">.</font>flip
-              <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
-                <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                  <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                    <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                  <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                    <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                    <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                    bb<font color="#990000">.</font>clear
-                    c<font color="#990000">.</font>close
-                <font color="#FF0000">}</font>
-              <font color="#FF0000">}</font>
-            <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-              <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-            <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-              <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-              c<font color="#990000">.</font>close
-          <font color="#FF0000">}</font>
-        <font color="#FF0000">}</font>
-      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
-        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
-<p>这看起来像是一个 Echo Server，不过写出这种代码的哥们估计第二天就会被炒鱿鱼了。众所周知，实现单线程的多 TCP 连接程序，肯定要使用 Select/Epoll 这些多路 IO 复用机制，如果不使用这些机制，就会像上面这段程序一样，只能处理一条连接。但是这段程序并不是一无是处，它*逻辑清晰，简单易懂*。几十行代码一气呵成，把需要的逻辑都包含了：接受连接，读取数据，返回数据。后来我想尝试用 Java NIO 写了一下 Echo Server，不过在我动手前，我的脑袋已经被各种回调扭成麻花了，如果没有 mina netty 这种框架，写网络程序无异于自杀。</p>
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">object</span> <span class="nc">Echo</span> <span class="k">extends</span> <span class="nc">App</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">server</span> <span class="k">=</span> <span class="nv">ServerSocketChannel</span><span class="o">.</span><span class="py">open</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">socket</span><span class="o">.</span><span class="py">bind</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="mi">12345</span><span class="o">))</span>
+  <span class="nf">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nv">server</span><span class="o">.</span><span class="py">accept</span> <span class="k">match</span> <span class="o">{</span>
+      <span class="k">case</span> <span class="n">c</span><span class="k">:</span> <span class="kt">SocketChannel</span> <span class="o">=&gt;</span>
+        <span class="nf">println</span><span class="o">(</span><span class="s">"Accept: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+        <span class="nf">while</span> <span class="o">(</span><span class="nv">c</span><span class="o">.</span><span class="py">isOpen</span> <span class="o">&amp;&amp;</span> <span class="nv">c</span><span class="o">.</span><span class="py">isConnected</span><span class="o">)</span> <span class="o">{</span>
+          <span class="k">val</span> <span class="nv">bb</span> <span class="k">=</span> <span class="nv">ByteBuffer</span><span class="o">.</span><span class="py">allocateDirect</span><span class="o">(</span><span class="mi">1024</span><span class="o">)</span>
+          <span class="nv">c</span><span class="o">.</span><span class="py">read</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+            <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+              <span class="nf">println</span><span class="o">(</span><span class="s">"Read: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+              <span class="nv">bb</span><span class="o">.</span><span class="py">flip</span>
+              <span class="nf">while</span> <span class="o">(</span><span class="nv">bb</span><span class="o">.</span><span class="py">hasRemaining</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nv">c</span><span class="o">.</span><span class="py">write</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                  <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                    <span class="nf">println</span><span class="o">(</span><span class="s">"Write: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                  <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                    <span class="nf">println</span><span class="o">(</span><span class="s">"WriteBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                    <span class="nf">println</span><span class="o">(</span><span class="s">"WriteError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                    <span class="nv">bb</span><span class="o">.</span><span class="py">clear</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+                <span class="o">}</span>
+              <span class="o">}</span>
+            <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+              <span class="nf">println</span><span class="o">(</span><span class="s">"ReadBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+            <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+              <span class="nf">println</span><span class="o">(</span><span class="s">"ReadError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+              <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+          <span class="o">}</span>
+        <span class="o">}</span>
+      <span class="k">case</span> <span class="kc">null</span> <span class="k">=&gt;</span>
+        <span class="nf">println</span><span class="o">(</span><span class="s">"AcceptBlock"</span><span class="o">)</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>这看起来像是一个 Echo Server，不过写出这种代码的哥们估计第二天就会被炒鱿鱼了。众所周知，实现单线程的多 TCP 连接程序，肯定要使用 Select/Epoll 这些多路 IO 复用机制，如果不使用这些机制，就会像上面这段程序一样，只能处理一条连接。但是这段程序并不是一无是处，它<em>逻辑清晰，简单易懂</em>。几十行代码一气呵成，把需要的逻辑都包含了：接受连接，读取数据，返回数据。后来我想尝试用 Java NIO 写了一下 Echo Server，不过在我动手前，我的脑袋已经被各种回调扭成麻花了，如果没有 mina netty 这种框架，写网络程序无异于自杀。</p>
+
 <p>回到上面那段有问题的程序，将错就错，先使用多线程，让它能跑起来：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">object</font></b> EchoMultiThread <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
-  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
-  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
-    server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-      <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
-        <font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Thread</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Runnable <font color="#FF0000">{</font>  <i><font color="#9A1900">// &lt;============================= 1</font></i>
-          <b><font color="#0000FF">override</font></b> <b><font color="#0000FF">def</font></b> run <font color="#FF0000">{</font> <i><font color="#9A1900">// &lt;==================================== 2</font></i>
-            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
-              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
-              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                  bb<font color="#990000">.</font>flip
-                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
-                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                        bb<font color="#990000">.</font>clear
-                        c<font color="#990000">.</font>close
-                    <font color="#FF0000">}</font>
-                  <font color="#FF0000">}</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  c<font color="#990000">.</font>close
-              <font color="#FF0000">}</font>
-            <font color="#FF0000">}</font>
-          <font color="#FF0000">}</font> <i><font color="#9A1900">// // &lt;================================================== 3</font></i>
-        <font color="#FF0000">}</font><font color="#990000">)).</font>start <i><font color="#9A1900">// &lt;=============================================== 4</font></i>
-      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
-        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">object</span> <span class="nc">EchoMultiThread</span> <span class="k">extends</span> <span class="nc">App</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">server</span> <span class="k">=</span> <span class="nv">ServerSocketChannel</span><span class="o">.</span><span class="py">open</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">socket</span><span class="o">.</span><span class="py">bind</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="mi">12345</span><span class="o">))</span>
+  <span class="nf">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nv">server</span><span class="o">.</span><span class="py">accept</span> <span class="k">match</span> <span class="o">{</span>
+      <span class="k">case</span> <span class="n">c</span><span class="k">:</span> <span class="kt">SocketChannel</span> <span class="o">=&gt;</span>
+        <span class="o">(</span><span class="k">new</span> <span class="nc">Thread</span><span class="o">(</span><span class="k">new</span> <span class="nc">Runnable</span> <span class="o">{</span>  <span class="c1">// &lt;============================= 1</span>
+          <span class="k">override</span> <span class="k">def</span> <span class="nf">run</span> <span class="o">{</span> <span class="c1">// &lt;==================================== 2</span>
+            <span class="nf">println</span><span class="o">(</span><span class="s">"Accept: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+            <span class="nf">while</span> <span class="o">(</span><span class="nv">c</span><span class="o">.</span><span class="py">isOpen</span> <span class="o">&amp;&amp;</span> <span class="nv">c</span><span class="o">.</span><span class="py">isConnected</span><span class="o">)</span> <span class="o">{</span>
+              <span class="k">val</span> <span class="nv">bb</span> <span class="k">=</span> <span class="nv">ByteBuffer</span><span class="o">.</span><span class="py">allocateDirect</span><span class="o">(</span><span class="mi">1024</span><span class="o">)</span>
+              <span class="nv">c</span><span class="o">.</span><span class="py">read</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"Read: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                  <span class="nv">bb</span><span class="o">.</span><span class="py">flip</span>
+                  <span class="nf">while</span> <span class="o">(</span><span class="nv">bb</span><span class="o">.</span><span class="py">hasRemaining</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">write</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"Write: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                      <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                        <span class="nv">bb</span><span class="o">.</span><span class="py">clear</span>
+                        <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+                    <span class="o">}</span>
+                  <span class="o">}</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+              <span class="o">}</span>
+            <span class="o">}</span>
+          <span class="o">}</span> <span class="c1">// // &lt;================================================== 3</span>
+        <span class="o">})).</span><span class="py">start</span> <span class="c1">// &lt;=============================================== 4</span>
+      <span class="k">case</span> <span class="kc">null</span> <span class="k">=&gt;</span>
+        <span class="nf">println</span><span class="o">(</span><span class="s">"AcceptBlock"</span><span class="o">)</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
 <p>上面加了四行代码，把这段程序变成多线程，跑起来了，不过离我们的目标还有一段距离，我们需要使用单线程和 Java NIO 把这段程序跑起来。分析一下这段程序，主线程阻塞在外层 while 循环，所有子线程阻塞在里面的 while 循环，如果我们能够使用 reset/shift 把这两个 while 循环变成可中断的，那么问题不就解决了么？</p>
+
 <p>先把这段程序中，需要使用线程的部分用 reset 包起来</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
-  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
-  <b><font color="#000000">server.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
-  reset <font color="#FF0000">{</font> <i><font color="#9A1900">// &lt;=================================== here it is the main thread</font></i>
-    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
-      server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-        <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
-          reset <font color="#FF0000">{</font> <i><font color="#9A1900">// &lt;=========================== here it is child threads</font></i>
-            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-            <b><font color="#000000">c.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
-            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
-              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
-              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                  bb<font color="#990000">.</font>flip
-                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
-                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                        bb<font color="#990000">.</font>clear
-                        c<font color="#990000">.</font>close
-                    <font color="#FF0000">}</font>
-                  <font color="#FF0000">}</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  c<font color="#990000">.</font>close
-              <font color="#FF0000">}</font>
-            <font color="#FF0000">}</font>
-          <font color="#FF0000">}</font>
-        <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
-          <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
-      <font color="#FF0000">}</font>
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">object</span> <span class="nc">Echo</span> <span class="k">extends</span> <span class="nc">App</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">server</span> <span class="k">=</span> <span class="nv">ServerSocketChannel</span><span class="o">.</span><span class="py">open</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">socket</span><span class="o">.</span><span class="py">bind</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="mi">12345</span><span class="o">))</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">configureBlocking</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span>
+  <span class="n">reset</span> <span class="o">{</span> <span class="c1">// &lt;=================================== here it is the main thread</span>
+    <span class="nf">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nv">server</span><span class="o">.</span><span class="py">accept</span> <span class="k">match</span> <span class="o">{</span>
+        <span class="k">case</span> <span class="n">c</span><span class="k">:</span> <span class="kt">SocketChannel</span> <span class="o">=&gt;</span>
+          <span class="n">reset</span> <span class="o">{</span> <span class="c1">// &lt;=========================== here it is child threads</span>
+            <span class="nf">println</span><span class="o">(</span><span class="s">"Accept: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+            <span class="nv">c</span><span class="o">.</span><span class="py">configureBlocking</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span>
+            <span class="nf">while</span> <span class="o">(</span><span class="nv">c</span><span class="o">.</span><span class="py">isOpen</span> <span class="o">&amp;&amp;</span> <span class="nv">c</span><span class="o">.</span><span class="py">isConnected</span><span class="o">)</span> <span class="o">{</span>
+              <span class="k">val</span> <span class="nv">bb</span> <span class="k">=</span> <span class="nv">ByteBuffer</span><span class="o">.</span><span class="py">allocateDirect</span><span class="o">(</span><span class="mi">1024</span><span class="o">)</span>
+              <span class="nv">c</span><span class="o">.</span><span class="py">read</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"Read: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                  <span class="nv">bb</span><span class="o">.</span><span class="py">flip</span>
+                  <span class="nf">while</span> <span class="o">(</span><span class="nv">bb</span><span class="o">.</span><span class="py">hasRemaining</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">write</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"Write: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                      <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                        <span class="nv">bb</span><span class="o">.</span><span class="py">clear</span>
+                        <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+                    <span class="o">}</span>
+                  <span class="o">}</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+              <span class="o">}</span>
+            <span class="o">}</span>
+          <span class="o">}</span>
+        <span class="k">case</span> <span class="kc">null</span> <span class="k">=&gt;</span>
+          <span class="nf">println</span><span class="o">(</span><span class="s">"AcceptBlock"</span><span class="o">)</span>
+      <span class="o">}</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
 <p>然后找到需要阻塞的地方 shift 出去，shift 的时候把 continuation 函数注册到 Selector 里面:</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> selector <b><font color="#0000FF">=</font></b> Selector<font color="#990000">.</font>open
-  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
-  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
-  <b><font color="#000000">server.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
-  reset <font color="#FF0000">{</font>
-    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
-      server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-        <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
-          reset <font color="#FF0000">{</font>
-            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-            <b><font color="#000000">c.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
-            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
-              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
-              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                  bb<font color="#990000">.</font>flip
-                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
-                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                        <i><font color="#9A1900">// &lt;=============================== May block here</font></i>
-                        shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
-                          <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>WRITE<font color="#990000">,</font> cont<font color="#990000">)</font>
-                        <font color="#FF0000">}</font>
-                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                        bb<font color="#990000">.</font>clear
-                        c<font color="#990000">.</font>close
-                    <font color="#FF0000">}</font>
-                  <font color="#FF0000">}</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  <i><font color="#9A1900">// &lt;===================================== May block here</font></i>
-                  shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
-                    <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>READ<font color="#990000">,</font> cont<font color="#990000">)</font>
-                  <font color="#FF0000">}</font>
-                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  c<font color="#990000">.</font>close
-              <font color="#FF0000">}</font>
-            <font color="#FF0000">}</font>
-          <font color="#FF0000">}</font>
-        <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
-          <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
-          <i><font color="#9A1900">// &lt;============================================= May block here</font></i>
-          shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
-            <b><font color="#000000">server.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>ACCEPT<font color="#990000">,</font> cont<font color="#990000">)</font>
-          <font color="#FF0000">}</font>
-      <font color="#FF0000">}</font>
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">object</span> <span class="nc">Echo</span> <span class="k">extends</span> <span class="nc">App</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">selector</span> <span class="k">=</span> <span class="nv">Selector</span><span class="o">.</span><span class="py">open</span>
+  <span class="k">val</span> <span class="nv">server</span> <span class="k">=</span> <span class="nv">ServerSocketChannel</span><span class="o">.</span><span class="py">open</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">socket</span><span class="o">.</span><span class="py">bind</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="mi">12345</span><span class="o">))</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">configureBlocking</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span>
+  <span class="n">reset</span> <span class="o">{</span>
+    <span class="nf">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nv">server</span><span class="o">.</span><span class="py">accept</span> <span class="k">match</span> <span class="o">{</span>
+        <span class="k">case</span> <span class="n">c</span><span class="k">:</span> <span class="kt">SocketChannel</span> <span class="o">=&gt;</span>
+          <span class="n">reset</span> <span class="o">{</span>
+            <span class="nf">println</span><span class="o">(</span><span class="s">"Accept: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+            <span class="nv">c</span><span class="o">.</span><span class="py">configureBlocking</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span>
+            <span class="nf">while</span> <span class="o">(</span><span class="nv">c</span><span class="o">.</span><span class="py">isOpen</span> <span class="o">&amp;&amp;</span> <span class="nv">c</span><span class="o">.</span><span class="py">isConnected</span><span class="o">)</span> <span class="o">{</span>
+              <span class="k">val</span> <span class="nv">bb</span> <span class="k">=</span> <span class="nv">ByteBuffer</span><span class="o">.</span><span class="py">allocateDirect</span><span class="o">(</span><span class="mi">1024</span><span class="o">)</span>
+              <span class="nv">c</span><span class="o">.</span><span class="py">read</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"Read: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                  <span class="nv">bb</span><span class="o">.</span><span class="py">flip</span>
+                  <span class="nf">while</span> <span class="o">(</span><span class="nv">bb</span><span class="o">.</span><span class="py">hasRemaining</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">write</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"Write: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                        <span class="c1">// &lt;=============================== May block here</span>
+                        <span class="n">shift</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]</span> <span class="o">{</span> <span class="n">cont</span> <span class="k">=&gt;</span>
+                          <span class="nv">c</span><span class="o">.</span><span class="py">register</span><span class="o">(</span><span class="n">selector</span><span class="o">,</span> <span class="nv">SelectionKey</span><span class="o">.</span><span class="py">OP_WRITE</span><span class="o">,</span> <span class="n">cont</span><span class="o">)</span>
+                        <span class="o">}</span>
+                      <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                        <span class="nv">bb</span><span class="o">.</span><span class="py">clear</span>
+                        <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+                    <span class="o">}</span>
+                  <span class="o">}</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="c1">// &lt;===================================== May block here</span>
+                  <span class="n">shift</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]</span> <span class="o">{</span> <span class="n">cont</span> <span class="k">=&gt;</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">register</span><span class="o">(</span><span class="n">selector</span><span class="o">,</span> <span class="nv">SelectionKey</span><span class="o">.</span><span class="py">OP_READ</span><span class="o">,</span> <span class="n">cont</span><span class="o">)</span>
+                  <span class="o">}</span>
+                <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+              <span class="o">}</span>
+            <span class="o">}</span>
+          <span class="o">}</span>
+        <span class="k">case</span> <span class="kc">null</span> <span class="k">=&gt;</span>
+          <span class="nf">println</span><span class="o">(</span><span class="s">"AcceptBlock"</span><span class="o">)</span>
+          <span class="c1">// &lt;============================================= May block here</span>
+          <span class="n">shift</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]</span> <span class="o">{</span> <span class="n">cont</span> <span class="k">=&gt;</span>
+            <span class="nv">server</span><span class="o">.</span><span class="py">register</span><span class="o">(</span><span class="n">selector</span><span class="o">,</span> <span class="nv">SelectionKey</span><span class="o">.</span><span class="py">OP_ACCEPT</span><span class="o">,</span> <span class="n">cont</span><span class="o">)</span>
+          <span class="o">}</span>
+      <span class="o">}</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
 <p>最后，加上 Selector 的 select 部分，select 成功后调用 shift 时存放在 attachment 中的 continuation 函数。为了编译通过，必须保证所有的 match/case 条件分支语句返回值类型相同，需要加入一些 shiftUnit 语句：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">object</font></b> Echo <b><font color="#0000FF">extends</font></b> App <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> selector <b><font color="#0000FF">=</font></b> Selector<font color="#990000">.</font>open
-  <b><font color="#0000FF">val</font></b> server <b><font color="#0000FF">=</font></b> ServerSocketChannel<font color="#990000">.</font>open
-  <b><font color="#000000">server.socket.bind</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">InetSocketAddress</font></b><font color="#990000">(</font><font color="#993399">12345</font><font color="#990000">))</font>
-  <b><font color="#000000">server.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
-  reset <font color="#FF0000">{</font>
-    <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
-      server<font color="#990000">.</font>accept <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-        <b><font color="#0000FF">case</font></b> c<b><font color="#0000FF">:</font></b> SocketChannel <b><font color="#0000FF">=&gt;</font></b>
-          reset <font color="#FF0000">{</font>
-            <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Accept: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-            <b><font color="#000000">c.configureBlocking</font></b><font color="#990000">(</font><b><font color="#0000FF">false</font></b><font color="#990000">)</font>
-            <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>c<font color="#990000">.</font>isOpen <font color="#990000">&amp;&amp;</font> c<font color="#990000">.</font>isConnected<font color="#990000">)</font> <font color="#FF0000">{</font>
-              <b><font color="#0000FF">val</font></b> bb <b><font color="#0000FF">=</font></b> <b><font color="#000000">ByteBuffer.allocateDirect</font></b><font color="#990000">(</font><font color="#993399">1024</font><font color="#990000">)</font>
-              <b><font color="#000000">c.read</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Read: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                  bb<font color="#990000">.</font>flip
-                  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font>bb<font color="#990000">.</font>hasRemaining<font color="#990000">)</font> <font color="#FF0000">{</font>
-                    <b><font color="#000000">c.write</font></b><font color="#990000">(</font>bb<font color="#990000">)</font> <b><font color="#0000FF">match</font></b> <font color="#FF0000">{</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <font color="#990000">&gt;</font> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"Write: "</font> <font color="#990000">+</font> c <font color="#990000">+</font> <font color="#FF0000">" count: "</font> <font color="#990000">+</font> count<font color="#990000">)</font>
-                        shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
-                      <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                        shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
-                          <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>WRITE<font color="#990000">,</font> cont<font color="#990000">)</font>
-                        <font color="#FF0000">}</font>
-                      <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                        <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"WriteError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                        bb<font color="#990000">.</font>clear
-                        c<font color="#990000">.</font>close
-                        shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
-                    <font color="#FF0000">}</font>
-                  <font color="#FF0000">}</font>
-                <b><font color="#0000FF">case</font></b> count <b><font color="#0000FF">if</font></b> count <b><font color="#0000FF">==</font></b> <font color="#993399">0</font> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadBlock: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
-                    <b><font color="#000000">c.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>READ<font color="#990000">,</font> cont<font color="#990000">)</font>
-                  <font color="#FF0000">}</font>
-                <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">_</font></b> <b><font color="#0000FF">=&gt;</font></b>
-                  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"ReadError: "</font> <font color="#990000">+</font> c<font color="#990000">)</font>
-                  c<font color="#990000">.</font>close
-                  shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
-              <font color="#FF0000">}</font>
-            <font color="#FF0000">}</font>
-          <font color="#FF0000">}</font>
-          shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
-        <b><font color="#0000FF">case</font></b> <b><font color="#0000FF">null</font></b> <b><font color="#0000FF">=&gt;</font></b>
-          <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"AcceptBlock"</font><font color="#990000">)</font>
-          shift<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> Unit<font color="#990000">]</font> <font color="#FF0000">{</font> cont <b><font color="#0000FF">=&gt;</font></b>
-            <b><font color="#000000">server.register</font></b><font color="#990000">(</font>selector<font color="#990000">,</font> SelectionKey<font color="#990000">.</font>OP<b><font color="#0000FF">_</font></b>ACCEPT<font color="#990000">,</font> cont<font color="#990000">)</font>
-          <font color="#FF0000">}</font>
-      <font color="#FF0000">}</font>
-      shiftUnit<font color="#990000">[</font>Unit<font color="#990000">,</font> Unit<font color="#990000">,</font> <b><font color="#000000">Unit]</font></b><font color="#990000">()</font>
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font>
 
-  <b><font color="#0000FF">val</font></b> keys <b><font color="#0000FF">=</font></b> selector<font color="#990000">.</font>selectedKeys
-  <b><font color="#0000FF">while</font></b> <font color="#990000">(</font><b><font color="#0000FF">true</font></b><font color="#990000">)</font> <font color="#FF0000">{</font>
-    selector<font color="#990000">.</font>select
-    keys foreach <font color="#FF0000">{</font> k <b><font color="#0000FF">=&gt;</font></b>
-      <b><font color="#000000">k.interestOps</font></b><font color="#990000">(</font><font color="#993399">0</font><font color="#990000">)</font>
-      k<font color="#990000">.</font>attachment<font color="#990000">.</font>asInstanceOf<font color="#990000">[</font>Function1<font color="#990000">[</font>Unit<font color="#990000">,</font> <b><font color="#000000">Unit]].apply</font></b><font color="#990000">(</font>Unit<font color="#990000">)</font>
-    <font color="#FF0000">}</font>
-    keys<font color="#990000">.</font>clear
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">object</span> <span class="nc">Echo</span> <span class="k">extends</span> <span class="nc">App</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">selector</span> <span class="k">=</span> <span class="nv">Selector</span><span class="o">.</span><span class="py">open</span>
+  <span class="k">val</span> <span class="nv">server</span> <span class="k">=</span> <span class="nv">ServerSocketChannel</span><span class="o">.</span><span class="py">open</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">socket</span><span class="o">.</span><span class="py">bind</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="mi">12345</span><span class="o">))</span>
+  <span class="nv">server</span><span class="o">.</span><span class="py">configureBlocking</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span>
+  <span class="n">reset</span> <span class="o">{</span>
+    <span class="nf">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nv">server</span><span class="o">.</span><span class="py">accept</span> <span class="k">match</span> <span class="o">{</span>
+        <span class="k">case</span> <span class="n">c</span><span class="k">:</span> <span class="kt">SocketChannel</span> <span class="o">=&gt;</span>
+          <span class="n">reset</span> <span class="o">{</span>
+            <span class="nf">println</span><span class="o">(</span><span class="s">"Accept: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+            <span class="nv">c</span><span class="o">.</span><span class="py">configureBlocking</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span>
+            <span class="nf">while</span> <span class="o">(</span><span class="nv">c</span><span class="o">.</span><span class="py">isOpen</span> <span class="o">&amp;&amp;</span> <span class="nv">c</span><span class="o">.</span><span class="py">isConnected</span><span class="o">)</span> <span class="o">{</span>
+              <span class="k">val</span> <span class="nv">bb</span> <span class="k">=</span> <span class="nv">ByteBuffer</span><span class="o">.</span><span class="py">allocateDirect</span><span class="o">(</span><span class="mi">1024</span><span class="o">)</span>
+              <span class="nv">c</span><span class="o">.</span><span class="py">read</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"Read: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                  <span class="nv">bb</span><span class="o">.</span><span class="py">flip</span>
+                  <span class="nf">while</span> <span class="o">(</span><span class="nv">bb</span><span class="o">.</span><span class="py">hasRemaining</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">write</span><span class="o">(</span><span class="n">bb</span><span class="o">)</span> <span class="k">match</span> <span class="o">{</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"Write: "</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="s">" count: "</span> <span class="o">+</span> <span class="n">count</span><span class="o">)</span>
+                        <span class="n">shiftUnit</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]()</span>
+                      <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                        <span class="n">shift</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]</span> <span class="o">{</span> <span class="n">cont</span> <span class="k">=&gt;</span>
+                          <span class="nv">c</span><span class="o">.</span><span class="py">register</span><span class="o">(</span><span class="n">selector</span><span class="o">,</span> <span class="nv">SelectionKey</span><span class="o">.</span><span class="py">OP_WRITE</span><span class="o">,</span> <span class="n">cont</span><span class="o">)</span>
+                        <span class="o">}</span>
+                      <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                        <span class="nf">println</span><span class="o">(</span><span class="s">"WriteError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                        <span class="nv">bb</span><span class="o">.</span><span class="py">clear</span>
+                        <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+                        <span class="n">shiftUnit</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]()</span>
+                    <span class="o">}</span>
+                  <span class="o">}</span>
+                <span class="k">case</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadBlock: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="n">shift</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]</span> <span class="o">{</span> <span class="n">cont</span> <span class="k">=&gt;</span>
+                    <span class="nv">c</span><span class="o">.</span><span class="py">register</span><span class="o">(</span><span class="n">selector</span><span class="o">,</span> <span class="nv">SelectionKey</span><span class="o">.</span><span class="py">OP_READ</span><span class="o">,</span> <span class="n">cont</span><span class="o">)</span>
+                  <span class="o">}</span>
+                <span class="k">case</span> <span class="k">_</span> <span class="k">=&gt;</span>
+                  <span class="nf">println</span><span class="o">(</span><span class="s">"ReadError: "</span> <span class="o">+</span> <span class="n">c</span><span class="o">)</span>
+                  <span class="nv">c</span><span class="o">.</span><span class="py">close</span>
+                  <span class="n">shiftUnit</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]()</span>
+              <span class="o">}</span>
+            <span class="o">}</span>
+          <span class="o">}</span>
+          <span class="n">shiftUnit</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]()</span>
+        <span class="k">case</span> <span class="kc">null</span> <span class="k">=&gt;</span>
+          <span class="nf">println</span><span class="o">(</span><span class="s">"AcceptBlock"</span><span class="o">)</span>
+          <span class="n">shift</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]</span> <span class="o">{</span> <span class="n">cont</span> <span class="k">=&gt;</span>
+            <span class="nv">server</span><span class="o">.</span><span class="py">register</span><span class="o">(</span><span class="n">selector</span><span class="o">,</span> <span class="nv">SelectionKey</span><span class="o">.</span><span class="py">OP_ACCEPT</span><span class="o">,</span> <span class="n">cont</span><span class="o">)</span>
+          <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="n">shiftUnit</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]()</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+
+  <span class="k">val</span> <span class="nv">keys</span> <span class="k">=</span> <span class="nv">selector</span><span class="o">.</span><span class="py">selectedKeys</span>
+  <span class="nf">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nv">selector</span><span class="o">.</span><span class="py">select</span>
+    <span class="n">keys</span> <span class="n">foreach</span> <span class="o">{</span> <span class="n">k</span> <span class="k">=&gt;</span>
+      <span class="nv">k</span><span class="o">.</span><span class="py">interestOps</span><span class="o">(</span><span class="mi">0</span><span class="o">)</span>
+      <span class="nv">k</span><span class="o">.</span><span class="py">attachment</span><span class="o">.</span><span class="py">asInstanceOf</span><span class="o">[</span><span class="kt">Function1</span><span class="o">[</span><span class="kt">Unit</span>, <span class="kt">Unit</span><span class="o">]].</span><span class="py">apply</span><span class="o">(</span><span class="nc">Unit</span><span class="o">)</span>
+    <span class="o">}</span>
+    <span class="nv">keys</span><span class="o">.</span><span class="py">clear</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
 <p>大功告成，怎么样，感觉不错吧，这样一个逻辑非常清晰的 Echo Server 就做完了，所有麻花一样的回调过程都隐藏在 reset/shift 的过程中了。源代码在 <a href="https://gist.github.com/659295">这里</a> ，有兴趣可以研究一下。</p>
-</div>
-<div id="footnotes"><hr></div>
-
-    </div>
-
-    
-
-  
-    <ul class="tag_box inline">
-      <li><i class="icon-tags"></i></li>
-      
-      
-
-
-  
-     
-    	<li><a href="/tags.html#functional programming-ref">functional programming <span>9</span></a></li>
-    
-  
-
-
-
-    </ul>
-    
-
-    <hr>
-    <div class="pagination">
-      <ul>
-      
-        <li class="prev"><a href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">&larr; Previous</a></li>
-      
-        <li><a href="/archive.html">Archive</a></li>
-      
-        <li class="next"><a href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">Next &rarr;</a></li>
-      
-      </ul>
-    </div>
-    <hr>
-    
-
-
-  <div id="disqus_thread"></div>
-<script type="text/javascript">
-    
-    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
-    
-    /* * * DON'T EDIT BELOW THIS LINE * * */
-    (function() {
-        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
-
-
-
-
 
   </div>
-</div>
+
+  <nav class="md-post-nav" aria-label="Post navigation">
+    
+      <a class="md-nav-card md-nav-card--prev" href="/2012/01/18/abstract-control-3-delimited-continuation/">
+        <span class="md-nav-card__eyebrow">&larr; 上一篇</span>
+        <span class="md-nav-card__title">高阶流程控制语句（三）: delimited continuation</span>
+      </a>
+    
+
+    
+      <a class="md-nav-card md-nav-card--next" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/">
+        <span class="md-nav-card__eyebrow">下一篇 &rarr;</span>
+        <span class="md-nav-card__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+      </a>
+    
+  </nav>
+
+  
+
+</article>
 
 
+
+          <footer class="md-footer">
+            <p>&copy; 2026 Zang MingJie &middot; <a href="/atom.xml">Atom</a> &middot; <a href="/rss.xml">RSS</a> &middot; <a href="https://github.com/kghost">GitHub</a></p>
+          </footer>
+        </main>
       </div>
-      <hr>
-      <footer>
-        <p>&copy; 2026 Zang MingJie
-          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
-          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
-        </p>
-      </footer>
-
     </div>
 
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+        window.__getEffectiveTheme = function () {
+          var attr = root.getAttribute('data-theme');
+          if (attr === 'light' || attr === 'dark') return attr;
+          return mq.matches ? 'dark' : 'light';
+        };
+
+        document.querySelectorAll('.md-theme-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = window.__getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: next } }));
+          });
+        });
+
+        mq.addEventListener('change', function () {
+          if (!root.getAttribute('data-theme')) {
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: window.__getEffectiveTheme() } }));
+          }
+        });
+
+        // Mobile modal drawer toggle
+        var drawer = document.getElementById('md-drawer');
+        var scrim = document.getElementById('md-drawer-scrim');
+        var openBtn = document.getElementById('md-drawer-open');
+        function closeDrawer() {
+          drawer.classList.remove('is-open');
+          scrim.classList.remove('is-open');
+        }
+        if (openBtn && drawer && scrim) {
+          openBtn.addEventListener('click', function () {
+            drawer.classList.add('is-open');
+            scrim.classList.add('is-open');
+          });
+          scrim.addEventListener('click', closeDrawer);
+          drawer.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', closeDrawer);
+          });
+        }
+
+        // Scroll active timeline item into view inside the drawer
+        var active = document.querySelector('.md-timeline-item.is-active');
+        if (active) {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+      })();
+    </script>
+
+    
   </body>
 </html>
 

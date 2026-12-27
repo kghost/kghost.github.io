@@ -1,58 +1,48 @@
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
-    <title>高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</title>
+    <title>高阶流程控制语句（五）: 用 delimited continuation 实现 RAII - Yume</title>
     
     <meta name="author" content="Zang MingJie">
-
-    <!-- Enable responsive viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
 
-    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <!-- Le styles -->
-    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
-    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
-
-    <!-- Asciidoc -->
-    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
-    <script type="text/javascript">
-        asciidoc.install();
+    <!-- Apply saved theme before paint to avoid flash -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
     </script>
 
-    <!-- Le fav and touch icons -->
-  <!-- Update these with your own images
-    <link rel="shortcut icon" href="images/favicon.ico">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
-  -->
+    <!-- MD3 styles & dual light/dark Rouge syntax highlighting -->
+    <link href="/assets/themes/md3/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/assets/themes/md3/css/syntax.css" rel="stylesheet" type="text/css" media="all">
+
+    
 
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
 
+    <!-- canonical URL (primary site) -->
+    <link rel="canonical" href="https://blog.kghost.info/2012/05/16/abstract-control-5-delimited-continuation-raii/">
+
     
 
 
-  <script type="text/javascript">
-  var _gaq = _gaq || [];
-  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
-  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
-  _gaq.push(['_setAccount', 'UA-20570375-1']);
-  _gaq.push(['_trackPageview']);
-
-  (function() {
-    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-  })();
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV2NXRSYWB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZV2NXRSYWB');
 </script>
 
 
@@ -61,227 +51,365 @@
   </head>
 
   <body>
-    <div class="navbar">
-      <div class="navbar-inner">
-        <div class="container-narrow">
-          <a class="brand" href="/">Yume</a>
-          <ul class="nav">
-            
-            
-            
+    <div class="md-shell">
+      <div class="md-drawer-scrim" id="md-drawer-scrim"></div>
 
-
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/archive/">Archive</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/categories/">Categories</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/pages/">Pages</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/tags/">Tags</a></li>
-      	
-      
-    
-  
-
-
-
-          </ul>
+      <!-- MD3 Navigation Drawer: permanent on desktop (>= 840px), modal on mobile -->
+      <aside class="md-drawer" id="md-drawer" aria-label="Post timeline navigation">
+        <div class="md-drawer__header">
+          <a class="md-drawer__brand" href="/">
+            <span class="md-brand-mark">Y</span>
+            <span class="md-drawer__brand-text">Yume</span>
+          </a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
         </div>
-      </div>
-    </div>
 
-    <div class="container-narrow">
+        <nav class="md-drawer__quick-links" aria-label="Quick links">
+          <a class="md-quick-pill" href="/">首页</a>
+          <a class="md-quick-pill" href="/tags/">标签</a>
+        </nav>
 
-      <div class="content">
+        <nav class="md-drawer__timeline" aria-label="Timeline">
+          
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2013</span>
+              <span class="md-timeline-year__count">4</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/05/30/sliding-puzzle/" title="滑块游戏">
+                  <time class="md-timeline-item__date" datetime="2013-05-30T00:00:00+00:00">05-30</time>
+                  <span class="md-timeline-item__title">滑块游戏</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">
+                  <time class="md-timeline-item__date" datetime="2013-04-27T00:00:00+00:00">04-27</time>
+                  <span class="md-timeline-item__title">多线程程序中使用 Fork/Exec</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">
+                  <time class="md-timeline-item__date" datetime="2013-03-27T00:00:00+00:00">03-27</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/01/linux-network-emulator/" title="网络虚拟化技术（一）: Linux网络虚拟化">
+                  <time class="md-timeline-item__date" datetime="2013-03-01T00:00:00+00:00">03-01</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（一）: Linux网络虚拟化</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2012</span>
+              <span class="md-timeline-year__count">6</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/10/16/understand-functional-programming/" title="理解函数语言">
+                  <time class="md-timeline-item__date" datetime="2012-10-16T00:00:00+00:00">10-16</time>
+                  <span class="md-timeline-item__title">理解函数语言</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/08/20/tty-multi-tasking/" title="Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）">
+                  <time class="md-timeline-item__date" datetime="2012-08-20T00:00:00+00:00">08-20</time>
+                  <span class="md-timeline-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">
+                  <time class="md-timeline-item__date" datetime="2012-06-25T00:00:00+00:00">06-25</time>
+                  <span class="md-timeline-item__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item is-active" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">
+                  <time class="md-timeline-item__date" datetime="2012-05-16T00:00:00+00:00">05-16</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-30T00:00:00+00:00">01-30</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-18T00:00:00+00:00">01-18</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（三）: delimited continuation</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2011</span>
+              <span class="md-timeline-year__count">11</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-12-20T00:00:00+00:00">12-20</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（二）: stackful coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/probability-problem/" title="云峰的餐盒饭问题">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">云峰的餐盒饭问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">for loop is EVIL !!</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/11/15/abstract-control-1-stackless-coroutine/" title="高阶流程控制语句（一）： stackless coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-11-15T00:00:00+00:00">11-15</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（一）： stackless coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">
+                  <time class="md-timeline-item__date" datetime="2011-10-31T00:00:00+00:00">10-31</time>
+                  <span class="md-timeline-item__title">Call/CC与Node.js</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">
+                  <time class="md-timeline-item__date" datetime="2011-07-08T00:00:00+00:00">07-08</time>
+                  <span class="md-timeline-item__title">整理背包问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">
+                  <time class="md-timeline-item__date" datetime="2011-03-03T00:00:00+00:00">03-03</time>
+                  <span class="md-timeline-item__title">自己动手修改Android程序 - twicca改造</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">
+                  <time class="md-timeline-item__date" datetime="2011-02-11T00:00:00+00:00">02-11</time>
+                  <span class="md-timeline-item__title">使用fakeroot模拟root权限执行程序</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">
+                  <time class="md-timeline-item__date" datetime="2011-01-05T00:00:00+00:00">01-05</time>
+                  <span class="md-timeline-item__title">用矩阵解概率问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">
+                  <time class="md-timeline-item__date" datetime="2011-01-04T00:00:00+00:00">01-04</time>
+                  <span class="md-timeline-item__title">用scheme实现lambda-calculus</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/03/hello-world/" title="Hello World">
+                  <time class="md-timeline-item__date" datetime="2011-01-03T00:00:00+00:00">01-03</time>
+                  <span class="md-timeline-item__title">Hello World</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+        </nav>
+      </aside>
+
+      <div class="md-main-pane">
+        <!-- Mobile: MD3 Small Top App Bar (< 840px) -->
+        <header class="md-top-app-bar">
+          <button type="button" class="md-icon-btn" id="md-drawer-open" aria-label="Open navigation drawer" title="打开目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <a class="md-top-app-bar__title" href="/">Yume</a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </header>
+
+        <main class="md-container">
+          
+
+<article class="md-article">
+  <header class="md-article-header">
+    <h1 class="md-article-title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</h1>
+    
+    <div class="md-article-meta">
+      <span class="md-meta-pill">2012-05-16</span>
+      
         
-
-<div class="page-header">
-  <h1>高阶流程控制语句（五）: 用 delimited continuation 实现 RAII </h1>
-</div>
-
-<div class="row-fluid post-full">
-  <div class="span12">
-    <div class="date">
-      <span>16 May 2012</span>
+          <a class="md-chip md-chip--sm" href="/tags/#functional programming-ref">functional programming</a>
+        
+      
     </div>
-    <div class="content">
-      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+  </header>
 
-<p>
-</p>
-<h2><a name="_什么是raii"></a>什么是RAII？</h2>
+  <div class="md-content">
+    <h2 id="什么是raii">什么是RAII？</h2>
+
 <p><a href="http://en.wikipedia.org/wiki/Resource_Acquisition_Is_Initialization">RAII</a> 就是在进入代码块的时候运行构造函数，在退出代码块的时候运行析构函数。C++ 原生支持 RAII：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">class</font></b> <font color="#008080">Resource</font> <font color="#FF0000">{</font>
-<b><font color="#0000FF">public</font></b><font color="#990000">:</font>
-    <b><font color="#000000">Resource</font></b><font color="#990000">()</font> <font color="#FF0000">{</font> init<font color="#990000">...;</font> <font color="#FF0000">}</font>
-    <font color="#990000">~</font><b><font color="#000000">Resource</font></b><font color="#990000">()</font> <font color="#FF0000">{</font> fini<font color="#990000">...;</font> <font color="#FF0000">}</font>
-<font color="#FF0000">}</font><font color="#990000">;</font>
 
-<font color="#009900">int</font> <b><font color="#000000">main</font></b><font color="#990000">()</font> <font color="#FF0000">{</font>
-    <font color="#008080">Resource</font> resource<font color="#990000">;</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
-<h2><a name="_raii_的实现_using"></a>RAII 的实现: using</h2>
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Resource</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="n">Resource</span><span class="p">()</span> <span class="p">{</span> <span class="n">init</span><span class="p">...;</span> <span class="p">}</span>
+    <span class="o">~</span><span class="n">Resource</span><span class="p">()</span> <span class="p">{</span> <span class="n">fini</span><span class="p">...;</span> <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">Resource</span> <span class="n">resource</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="raii-的实现-using">RAII 的实现: using</h2>
+
 <p>C#有个语法糖 using，支持对 IDispose 接口的 RAII：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#000080">using</font></b> <font color="#990000">(</font><font color="#008080">MyResource</font> myRes <font color="#990000">=</font> <b><font color="#0000FF">new</font></b> <b><font color="#000000">MyResource</font></b><font color="#990000">())</font>
-<font color="#FF0000">{</font>
-    myRes<font color="#990000">.</font><b><font color="#000000">DoSomething</font></b><font color="#990000">();</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="p">(</span><span class="n">MyResource</span> <span class="n">myRes</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MyResource</span><span class="p">())</span>
+<span class="p">{</span>
+    <span class="n">myRes</span><span class="p">.</span><span class="nf">DoSomething</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
 <p>展开成实际代码就是：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><font color="#008080">MyResource</font> myRes<font color="#990000">=</font> <b><font color="#0000FF">new</font></b> <b><font color="#000000">MyResource</font></b><font color="#990000">();</font>
-<b><font color="#0000FF">try</font></b>
-<font color="#FF0000">{</font>
-    myRes<font color="#990000">.</font><b><font color="#000000">DoSomething</font></b><font color="#990000">();</font>
-<font color="#FF0000">}</font>
-<b><font color="#0000FF">finally</font></b>
-<font color="#FF0000">{</font>
-    <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>myRes<font color="#990000">!=</font> <b><font color="#0000FF">null</font></b><font color="#990000">)</font> <font color="#990000">((</font>IDisposable<font color="#990000">)</font>myRes<font color="#990000">).</font><b><font color="#000000">Dispose</font></b><font color="#990000">();</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">MyResource</span> <span class="n">myRes</span><span class="p">=</span> <span class="k">new</span> <span class="nf">MyResource</span><span class="p">();</span>
+<span class="k">try</span>
+<span class="p">{</span>
+    <span class="n">myRes</span><span class="p">.</span><span class="nf">DoSomething</span><span class="p">();</span>
+<span class="p">}</span>
+<span class="k">finally</span>
+<span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">myRes</span><span class="p">!=</span> <span class="k">null</span><span class="p">)</span> <span class="p">((</span><span class="n">IDisposable</span><span class="p">)</span><span class="n">myRes</span><span class="p">).</span><span class="nf">Dispose</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
 <p>Scala 可以自己实现 using 函数：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">def</font></b> using<font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> <font color="#FF0000">{</font> <b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> Unit <font color="#FF0000">}</font><font color="#990000">,</font> <b><font color="#000000">R]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> <b><font color="#000000">T)(block:</font></b> <font color="#990000">(</font>T<font color="#990000">)</font> <b><font color="#0000FF">=&gt;</font></b> R<font color="#990000">)</font> <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font>
-  <b><font color="#0000FF">var</font></b> res <b><font color="#0000FF">=</font></b> resource
-  <b><font color="#0000FF">try</font></b> <font color="#FF0000">{</font>
-    <b><font color="#000000">block</font></b><font color="#990000">(</font>res<font color="#990000">)</font>
-  <font color="#FF0000">}</font> <b><font color="#0000FF">finally</font></b> <font color="#FF0000">{</font>
-    <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>res <font color="#990000">!</font><b><font color="#0000FF">=</font></b> <b><font color="#0000FF">null</font></b><font color="#990000">)</font> res<font color="#990000">.</font>dispose
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">using</span><span class="o">[</span><span class="kt">T</span> <span class="k">&lt;:</span> <span class="o">{</span> <span class="kt">def</span> <span class="kt">dispose:</span> <span class="kt">Unit</span> <span class="o">}</span>, <span class="kt">R</span><span class="o">](</span><span class="n">resource</span><span class="k">:</span> <span class="o">=&gt;</span> <span class="n">T</span><span class="o">)(</span><span class="n">block</span><span class="k">:</span> <span class="o">(</span><span class="kt">T</span><span class="o">)</span> <span class="o">=&gt;</span> <span class="n">R</span><span class="o">)</span> <span class="k">=</span> <span class="o">{</span>
+  <span class="k">var</span> <span class="n">res</span> <span class="k">=</span> <span class="n">resource</span>
+  <span class="k">try</span> <span class="o">{</span>
+    <span class="nf">block</span><span class="o">(</span><span class="n">res</span><span class="o">)</span>
+  <span class="o">}</span> <span class="k">finally</span> <span class="o">{</span>
+    <span class="nf">if</span> <span class="o">(</span><span class="n">res</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="nv">res</span><span class="o">.</span><span class="py">dispose</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
 <p>使用起来也跟 C# 的方法差不多：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">class</font></b> <font color="#008080">Res</font> <font color="#FF0000">{</font>
-  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"init"</font><font color="#990000">)</font>
-  <b><font color="#0000FF">def</font></b> dispose <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"fini"</font><font color="#990000">)</font> <font color="#FF0000">}</font>
-  <b><font color="#0000FF">def</font></b> work <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"work"</font><font color="#990000">)</font> <font color="#FF0000">}</font>
-<font color="#FF0000">}</font>
 
-<b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> <b><font color="#0000FF">_</font></b><font color="#990000">.</font>work <font color="#FF0000">}</font></tt></pre></td></tr></table>
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Res</span> <span class="o">{</span>
+  <span class="nf">println</span><span class="o">(</span><span class="s">"init"</span><span class="o">)</span>
+  <span class="k">def</span> <span class="nf">dispose</span> <span class="k">=</span> <span class="o">{</span> <span class="nf">println</span><span class="o">(</span><span class="s">"fini"</span><span class="o">)</span> <span class="o">}</span>
+  <span class="k">def</span> <span class="nf">work</span> <span class="k">=</span> <span class="o">{</span> <span class="nf">println</span><span class="o">(</span><span class="s">"work"</span><span class="o">)</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="nf">using</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">)</span> <span class="o">{</span> <span class="nv">_</span><span class="o">.</span><span class="py">work</span> <span class="o">}</span>
+</code></pre></div></div>
+
 <p>这个实现有个麻烦的地方，如果多层 using 套用的话，代码会乱成一坨：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res1 <b><font color="#0000FF">=&gt;</font></b>
-  <b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res2 <b><font color="#0000FF">=&gt;</font></b>
-    <b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res3 <b><font color="#0000FF">=&gt;</font></b>
-      <b><font color="#000000">using</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> Res<font color="#990000">)</font> <font color="#FF0000">{</font> res4 <b><font color="#0000FF">=&gt;</font></b>
-        doSomething
-      <font color="#FF0000">}</font>
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
-<h2><a name="_raii_的实现_reset_shift"></a>RAII 的实现: reset/shift</h2>
+
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">using</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">)</span> <span class="o">{</span> <span class="n">res1</span> <span class="k">=&gt;</span>
+  <span class="nf">using</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">)</span> <span class="o">{</span> <span class="n">res2</span> <span class="k">=&gt;</span>
+    <span class="nf">using</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">)</span> <span class="o">{</span> <span class="n">res3</span> <span class="k">=&gt;</span>
+      <span class="nf">using</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">)</span> <span class="o">{</span> <span class="n">res4</span> <span class="k">=&gt;</span>
+        <span class="n">doSomething</span>
+      <span class="o">}</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h2 id="raii-的实现-resetshift">RAII 的实现: reset/shift</h2>
+
 <p>现在我们用 reset/shift 实现 RAII</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
 
-<b><font color="#0000FF">def</font></b> managed<font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> <font color="#FF0000">{</font> <b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> Unit <b><font color="#000000">}]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> T<font color="#990000">)</font><b><font color="#0000FF">:</font></b> T <b><font color="#0000FF">@</font></b>suspendable <b><font color="#0000FF">=</font></b>
-  shift <font color="#FF0000">{</font> k <b><font color="#0000FF">=&gt;</font></b>
-    <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> resource
-    <b><font color="#0000FF">try</font></b> <font color="#FF0000">{</font>
-      <b><font color="#000000">k</font></b><font color="#990000">(</font>res<font color="#990000">)</font>
-    <font color="#FF0000">}</font> <b><font color="#0000FF">finally</font></b> <font color="#FF0000">{</font>
-      res<font color="#990000">.</font>dispose
-    <font color="#FF0000">}</font>
-  <font color="#FF0000">}</font></tt></pre></td></tr></table>
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="nn">scala.util.continuations._</span>
+
+<span class="k">def</span> <span class="nf">managed</span><span class="o">[</span><span class="kt">T</span> <span class="k">&lt;:</span> <span class="o">{</span> <span class="kt">def</span> <span class="kt">dispose:</span> <span class="kt">Unit</span> <span class="o">}](</span><span class="n">resource</span><span class="k">:</span> <span class="o">=&gt;</span> <span class="n">T</span><span class="o">)</span><span class="k">:</span> <span class="kt">T</span> <span class="kt">@suspendable</span> <span class="o">=</span>
+  <span class="n">shift</span> <span class="o">{</span> <span class="n">k</span> <span class="k">=&gt;</span>
+    <span class="k">val</span> <span class="nv">res</span> <span class="k">=</span> <span class="n">resource</span>
+    <span class="k">try</span> <span class="o">{</span>
+      <span class="nf">k</span><span class="o">(</span><span class="n">res</span><span class="o">)</span>
+    <span class="o">}</span> <span class="k">finally</span> <span class="o">{</span>
+      <span class="nv">res</span><span class="o">.</span><span class="py">dispose</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+</code></pre></div></div>
+
 <p>与之前的 using 实现类似，但是 using 使用一个闭包 block 作为参数，这里没有使用闭包作为参数，而是使用了 shift 捕获了后续的代码块，赋给 shift 的参数 k，我们先调用 k 然后再调用 dispose，可以做到析构函数类似的效果。这样 managed 函数在使用的时候也比 using 方便很多，需要做的就是在用 reset 把变量的作用域包起来：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><b><font color="#0000FF">class</font></b> <font color="#008080">Res</font><font color="#990000">(</font>name<b><font color="#0000FF">:</font></b> String<font color="#990000">)</font> <font color="#FF0000">{</font>
-  <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"init: "</font> <font color="#990000">+</font> name<font color="#990000">)</font>
-  <b><font color="#0000FF">def</font></b> dispose <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"fini: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
-  <b><font color="#0000FF">def</font></b> work <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"work: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
-<font color="#FF0000">}</font>
 
-reset <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"X"</font><font color="#990000">))</font>
-  res<font color="#990000">.</font>work
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
-<pre><code>init: X
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Res</span><span class="o">(</span><span class="n">name</span><span class="k">:</span> <span class="kt">String</span><span class="o">)</span> <span class="o">{</span>
+  <span class="nf">println</span><span class="o">(</span><span class="s">"init: "</span> <span class="o">+</span> <span class="n">name</span><span class="o">)</span>
+  <span class="k">def</span> <span class="nf">dispose</span> <span class="k">=</span> <span class="o">{</span> <span class="nf">println</span><span class="o">(</span><span class="s">"fini: "</span> <span class="o">+</span> <span class="n">name</span><span class="o">)</span> <span class="o">}</span>
+  <span class="k">def</span> <span class="nf">work</span> <span class="k">=</span> <span class="o">{</span> <span class="nf">println</span><span class="o">(</span><span class="s">"work: "</span> <span class="o">+</span> <span class="n">name</span><span class="o">)</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="n">reset</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">res</span> <span class="k">=</span> <span class="nf">managed</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">(</span><span class="s">"X"</span><span class="o">))</span>
+  <span class="nv">res</span><span class="o">.</span><span class="py">work</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>init: X
 work: X
-fini: X</code></pre>
-</td></tr></table>
+fini: X
+</code></pre></div></div>
+
 <p>这样使用多个资源也不会出现嵌套的问题了，而且会按照初始化相反的顺序进行析构：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>reset <font color="#FF0000">{</font>
-  <b><font color="#0000FF">val</font></b> res1 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"A"</font><font color="#990000">))</font>
-  <b><font color="#0000FF">val</font></b> res2 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"B"</font><font color="#990000">))</font>
-  <b><font color="#0000FF">val</font></b> res3 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"C"</font><font color="#990000">))</font>
-  <b><font color="#0000FF">val</font></b> res4 <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"D"</font><font color="#990000">))</font>
-  res1<font color="#990000">.</font>work
-  res2<font color="#990000">.</font>work
-  res3<font color="#990000">.</font>work
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
-<pre><code>init: A
+
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">reset</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="nv">res1</span> <span class="k">=</span> <span class="nf">managed</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">(</span><span class="s">"A"</span><span class="o">))</span>
+  <span class="k">val</span> <span class="nv">res2</span> <span class="k">=</span> <span class="nf">managed</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">(</span><span class="s">"B"</span><span class="o">))</span>
+  <span class="k">val</span> <span class="nv">res3</span> <span class="k">=</span> <span class="nf">managed</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">(</span><span class="s">"C"</span><span class="o">))</span>
+  <span class="k">val</span> <span class="nv">res4</span> <span class="k">=</span> <span class="nf">managed</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">(</span><span class="s">"D"</span><span class="o">))</span>
+  <span class="nv">res1</span><span class="o">.</span><span class="py">work</span>
+  <span class="nv">res2</span><span class="o">.</span><span class="py">work</span>
+  <span class="nv">res3</span><span class="o">.</span><span class="py">work</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>init: A
 init: B
 init: C
 init: D
@@ -291,124 +419,135 @@ work: C
 fini: D
 fini: C
 fini: B
-fini: A</code></pre>
-</td></tr></table>
-<h2><a name="_备注_scala_中_continuation_的使用"></a>备注: Scala 中 continuation 的使用</h2>
+fini: A
+</code></pre></div></div>
+
+<h2 id="备注-scala-中-continuation-的使用">备注: Scala 中 continuation 的使用</h2>
+
 <p>从官网下载 Scala 解压后 bin 目录下有名称为 scala 的可执行文件，如果要使用 continuation 必须添加参数 -P:continuations:enable，下面是以运行本文中的例子：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ <font color="#990000">./</font>scala <font color="#990000">-</font>P<b><font color="#0000FF">:</font></b>continuations<b><font color="#0000FF">:</font></b>enable
-Welcome to Scala version <font color="#993399">2.9</font><font color="#990000">.</font><font color="#993399">2</font> <font color="#990000">(</font>OpenJDK <font color="#993399">64</font><font color="#990000">-</font>Bit Server VM<font color="#990000">,</font> Java <font color="#993399">1.6</font><font color="#990000">.</font>0<b><font color="#0000FF">_</font></b><font color="#993399">24</font><font color="#990000">).</font>
-Type in expressions to have them evaluated<font color="#990000">.</font>
-Type <b><font color="#0000FF">:</font></b>help <b><font color="#0000FF">for</font></b> more information<font color="#990000">.</font>
 
-scala<font color="#990000">&gt;</font> <b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
-<b><font color="#000080">import</font></b> scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font><b><font color="#0000FF">_</font></b>
+<div class="language-scala highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">$</span> <span class="o">./</span><span class="n">scala</span> <span class="o">-</span><span class="n">P</span><span class="k">:</span><span class="kt">continuations:enable</span>
+<span class="nc">Welcome</span> <span class="n">to</span> <span class="nc">Scala</span> <span class="n">version</span> <span class="mf">2.9</span><span class="o">.</span><span class="mi">2</span> <span class="o">(</span><span class="nc">OpenJDK</span> <span class="mi">64</span><span class="o">-</span><span class="nc">Bit</span> <span class="nc">Server</span> <span class="nc">VM</span><span class="o">,</span> <span class="nc">Java</span> <span class="mf">1.6</span><span class="o">.</span><span class="mi">0</span><span class="n">_24</span><span class="o">).</span>
+<span class="nc">Type</span> <span class="n">in</span> <span class="n">expressions</span> <span class="n">to</span> <span class="n">have</span> <span class="n">them</span> <span class="n">evaluated</span><span class="o">.</span>
+<span class="nc">Type</span> <span class="k">:</span><span class="kt">help</span> <span class="kt">for</span> <span class="kt">more</span> <span class="kt">information.</span>
 
-scala<font color="#990000">&gt;</font> <b><font color="#0000FF">def</font></b> managed<font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> <font color="#FF0000">{</font> <b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> Unit <b><font color="#000000">}]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> T<font color="#990000">)</font><b><font color="#0000FF">:</font></b> T <b><font color="#0000FF">@</font></b>suspendable <b><font color="#0000FF">=</font></b>
-     <font color="#990000">|</font>   shift <font color="#FF0000">{</font> k <b><font color="#0000FF">=&gt;</font></b>
-     <font color="#990000">|</font>     <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> resource
-     <font color="#990000">|</font>     <b><font color="#0000FF">try</font></b> <font color="#FF0000">{</font>
-     <font color="#990000">|</font>       <b><font color="#000000">k</font></b><font color="#990000">(</font>res<font color="#990000">)</font>
-     <font color="#990000">|</font>     <font color="#FF0000">}</font> <b><font color="#0000FF">finally</font></b> <font color="#FF0000">{</font>
-     <font color="#990000">|</font>       res<font color="#990000">.</font>dispose
-     <font color="#990000">|</font>     <font color="#FF0000">}</font>
-     <font color="#990000">|</font>   <font color="#FF0000">}</font>
-managed<b><font color="#0000FF">:</font></b> <font color="#990000">[</font>T <b><font color="#0000FF">&lt;:</font></b> AnyRef<font color="#FF0000">{</font><b><font color="#0000FF">def</font></b> dispose<b><font color="#0000FF">:</font></b> <b><font color="#000000">Unit}]</font></b><font color="#990000">(</font>resource<b><font color="#0000FF">:</font></b> <b><font color="#0000FF">=&gt;</font></b> T<font color="#990000">)</font>T <b><font color="#0000FF">@</font></b>scala<font color="#990000">.</font>util<font color="#990000">.</font>continuations<font color="#990000">.</font>cpsParam<font color="#990000">[</font>Unit<font color="#990000">,</font>Unit<font color="#990000">]</font>
+<span class="kt">scala&gt;</span> <span class="kt">import</span> <span class="kt">scala.util.continuations._</span>
+<span class="k">import</span> <span class="nn">scala.util.continuations._</span>
 
-scala<font color="#990000">&gt;</font> <b><font color="#0000FF">class</font></b> <font color="#008080">Res</font><font color="#990000">(</font>name<b><font color="#0000FF">:</font></b> String<font color="#990000">)</font> <font color="#FF0000">{</font>
-     <font color="#990000">|</font>   <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"init: "</font> <font color="#990000">+</font> name<font color="#990000">)</font>
-     <font color="#990000">|</font>   <b><font color="#0000FF">def</font></b> dispose <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"fini: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
-     <font color="#990000">|</font>   <b><font color="#0000FF">def</font></b> work <b><font color="#0000FF">=</font></b> <font color="#FF0000">{</font> <b><font color="#000000">println</font></b><font color="#990000">(</font><font color="#FF0000">"work: "</font> <font color="#990000">+</font> name<font color="#990000">)</font> <font color="#FF0000">}</font>
-     <font color="#990000">|</font> <font color="#FF0000">}</font>
-defined <b><font color="#0000FF">class</font></b> <font color="#008080">Res</font>
+<span class="n">scala</span><span class="o">&gt;</span> <span class="k">def</span> <span class="nf">managed</span><span class="o">[</span><span class="kt">T</span> <span class="k">&lt;:</span> <span class="o">{</span> <span class="kt">def</span> <span class="kt">dispose:</span> <span class="kt">Unit</span> <span class="o">}](</span><span class="n">resource</span><span class="k">:</span> <span class="o">=&gt;</span> <span class="n">T</span><span class="o">)</span><span class="k">:</span> <span class="kt">T</span> <span class="kt">@suspendable</span> <span class="o">=</span>
+     <span class="o">|</span>   <span class="n">shift</span> <span class="o">{</span> <span class="n">k</span> <span class="k">=&gt;</span>
+     <span class="o">|</span>     <span class="k">val</span> <span class="nv">res</span> <span class="k">=</span> <span class="n">resource</span>
+     <span class="o">|</span>     <span class="k">try</span> <span class="o">{</span>
+     <span class="o">|</span>       <span class="nf">k</span><span class="o">(</span><span class="n">res</span><span class="o">)</span>
+     <span class="o">|</span>     <span class="o">}</span> <span class="k">finally</span> <span class="o">{</span>
+     <span class="o">|</span>       <span class="nv">res</span><span class="o">.</span><span class="py">dispose</span>
+     <span class="o">|</span>     <span class="o">}</span>
+     <span class="o">|</span>   <span class="o">}</span>
+<span class="n">managed</span><span class="k">:</span> <span class="err">[</span><span class="kt">T</span> <span class="k">&lt;:</span> <span class="kt">AnyRef</span><span class="o">{</span><span class="kt">def</span> <span class="kt">dispose:</span> <span class="kt">Unit</span><span class="o">}</span><span class="err">]</span><span class="o">(</span><span class="kt">resource:</span> <span class="o">=&gt;</span> <span class="kt">T</span><span class="o">)</span><span class="n">T</span> <span class="nd">@scala</span><span class="o">.</span><span class="py">util</span><span class="o">.</span><span class="py">continuations</span><span class="o">.</span><span class="py">cpsParam</span><span class="o">[</span><span class="kt">Unit</span>,<span class="kt">Unit</span><span class="o">]</span>
 
-scala<font color="#990000">&gt;</font> reset <font color="#FF0000">{</font>
-     <font color="#990000">|</font>   <b><font color="#0000FF">val</font></b> res <b><font color="#0000FF">=</font></b> <b><font color="#000000">managed</font></b><font color="#990000">(</font><b><font color="#0000FF">new</font></b> <b><font color="#000000">Res</font></b><font color="#990000">(</font><font color="#FF0000">"X"</font><font color="#990000">))</font>
-     <font color="#990000">|</font>   res<font color="#990000">.</font>work
-     <font color="#990000">|</font> <font color="#FF0000">}</font>
-init<b><font color="#0000FF">:</font></b> X
-work<b><font color="#0000FF">:</font></b> X
-fini<b><font color="#0000FF">:</font></b> X
+<span class="n">scala</span><span class="o">&gt;</span> <span class="k">class</span> <span class="nc">Res</span><span class="o">(</span><span class="n">name</span><span class="k">:</span> <span class="kt">String</span><span class="o">)</span> <span class="o">{</span>
+     <span class="o">|</span>   <span class="nf">println</span><span class="o">(</span><span class="s">"init: "</span> <span class="o">+</span> <span class="n">name</span><span class="o">)</span>
+     <span class="o">|</span>   <span class="k">def</span> <span class="nf">dispose</span> <span class="k">=</span> <span class="o">{</span> <span class="nf">println</span><span class="o">(</span><span class="s">"fini: "</span> <span class="o">+</span> <span class="n">name</span><span class="o">)</span> <span class="o">}</span>
+     <span class="o">|</span>   <span class="k">def</span> <span class="nf">work</span> <span class="k">=</span> <span class="o">{</span> <span class="nf">println</span><span class="o">(</span><span class="s">"work: "</span> <span class="o">+</span> <span class="n">name</span><span class="o">)</span> <span class="o">}</span>
+     <span class="o">|</span> <span class="o">}</span>
+<span class="n">defined</span> <span class="k">class</span> <span class="nc">Res</span>
 
-scala<font color="#990000">&gt;</font></tt></pre></td></tr></table>
-</div>
-<div id="footnotes"><hr></div>
+<span class="n">scala</span><span class="o">&gt;</span> <span class="n">reset</span> <span class="o">{</span>
+     <span class="o">|</span>   <span class="k">val</span> <span class="nv">res</span> <span class="k">=</span> <span class="nf">managed</span><span class="o">(</span><span class="k">new</span> <span class="nc">Res</span><span class="o">(</span><span class="s">"X"</span><span class="o">))</span>
+     <span class="o">|</span>   <span class="nv">res</span><span class="o">.</span><span class="py">work</span>
+     <span class="o">|</span> <span class="o">}</span>
+<span class="n">init</span><span class="k">:</span> <span class="kt">X</span>
+<span class="n">work</span><span class="k">:</span> <span class="kt">X</span>
+<span class="n">fini</span><span class="k">:</span> <span class="kt">X</span>
 
-    </div>
-
-    
-
-  
-    <ul class="tag_box inline">
-      <li><i class="icon-tags"></i></li>
-      
-      
-
-
-  
-     
-    	<li><a href="/tags.html#functional programming-ref">functional programming <span>9</span></a></li>
-    
-  
-
-
-
-    </ul>
-    
-
-    <hr>
-    <div class="pagination">
-      <ul>
-      
-        <li class="prev"><a href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">&larr; Previous</a></li>
-      
-        <li><a href="/archive.html">Archive</a></li>
-      
-        <li class="next"><a href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">Next &rarr;</a></li>
-      
-      </ul>
-    </div>
-    <hr>
-    
-
-
-  <div id="disqus_thread"></div>
-<script type="text/javascript">
-    
-    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
-    
-    /* * * DON'T EDIT BELOW THIS LINE * * */
-    (function() {
-        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
-
-
-
-
+<span class="n">scala</span><span class="o">&gt;</span> 
+</code></pre></div></div>
 
   </div>
-</div>
+
+  <nav class="md-post-nav" aria-label="Post navigation">
+    
+      <a class="md-nav-card md-nav-card--prev" href="/2012/01/30/abstract-control-4-delimited-continuation-application/">
+        <span class="md-nav-card__eyebrow">&larr; 上一篇</span>
+        <span class="md-nav-card__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+      </a>
+    
+
+    
+      <a class="md-nav-card md-nav-card--next" href="/2012/06/25/raspberry-pi-review/">
+        <span class="md-nav-card__eyebrow">下一篇 &rarr;</span>
+        <span class="md-nav-card__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+      </a>
+    
+  </nav>
+
+  
+
+</article>
 
 
+
+          <footer class="md-footer">
+            <p>&copy; 2026 Zang MingJie &middot; <a href="/atom.xml">Atom</a> &middot; <a href="/rss.xml">RSS</a> &middot; <a href="https://github.com/kghost">GitHub</a></p>
+          </footer>
+        </main>
       </div>
-      <hr>
-      <footer>
-        <p>&copy; 2026 Zang MingJie
-          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
-          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
-        </p>
-      </footer>
-
     </div>
 
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+        window.__getEffectiveTheme = function () {
+          var attr = root.getAttribute('data-theme');
+          if (attr === 'light' || attr === 'dark') return attr;
+          return mq.matches ? 'dark' : 'light';
+        };
+
+        document.querySelectorAll('.md-theme-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = window.__getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: next } }));
+          });
+        });
+
+        mq.addEventListener('change', function () {
+          if (!root.getAttribute('data-theme')) {
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: window.__getEffectiveTheme() } }));
+          }
+        });
+
+        // Mobile modal drawer toggle
+        var drawer = document.getElementById('md-drawer');
+        var scrim = document.getElementById('md-drawer-scrim');
+        var openBtn = document.getElementById('md-drawer-open');
+        function closeDrawer() {
+          drawer.classList.remove('is-open');
+          scrim.classList.remove('is-open');
+        }
+        if (openBtn && drawer && scrim) {
+          openBtn.addEventListener('click', function () {
+            drawer.classList.add('is-open');
+            scrim.classList.add('is-open');
+          });
+          scrim.addEventListener('click', closeDrawer);
+          drawer.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', closeDrawer);
+          });
+        }
+
+        // Scroll active timeline item into view inside the drawer
+        var active = document.querySelector('.md-timeline-item.is-active');
+        if (active) {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+      })();
+    </script>
+
+    
   </body>
 </html>
 

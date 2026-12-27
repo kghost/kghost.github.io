@@ -1,58 +1,60 @@
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
-    <title>用矩阵解概率问题</title>
+    <title>用矩阵解概率问题 - Yume</title>
     
     <meta name="author" content="Zang MingJie">
-
-    <!-- Enable responsive viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
 
-    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <!-- Le styles -->
-    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
-    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
-
-    <!-- Asciidoc -->
-    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
-    <script type="text/javascript">
-        asciidoc.install();
+    <!-- Apply saved theme before paint to avoid flash -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
     </script>
 
-    <!-- Le fav and touch icons -->
-  <!-- Update these with your own images
-    <link rel="shortcut icon" href="images/favicon.ico">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
-  -->
+    <!-- MD3 styles & dual light/dark Rouge syntax highlighting -->
+    <link href="/assets/themes/md3/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/assets/themes/md3/css/syntax.css" rel="stylesheet" type="text/css" media="all">
+
+    
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        tex2jax: {
+          inlineMath: [ ['$','$'], ['\\(','\\)'] ],
+          displayMath: [ ['$$','$$'], ['\\[','\\]'] ],
+          processEscapes: true
+        }
+      });
+    </script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML"></script>
+    
 
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
 
+    <!-- canonical URL (primary site) -->
+    <link rel="canonical" href="https://blog.kghost.info/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/">
+
     
 
 
-  <script type="text/javascript">
-  var _gaq = _gaq || [];
-  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
-  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
-  _gaq.push(['_setAccount', 'UA-20570375-1']);
-  _gaq.push(['_trackPageview']);
-
-  (function() {
-    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-  })();
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV2NXRSYWB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZV2NXRSYWB');
 </script>
 
 
@@ -61,115 +63,253 @@
   </head>
 
   <body>
-    <div class="navbar">
-      <div class="navbar-inner">
-        <div class="container-narrow">
-          <a class="brand" href="/">Yume</a>
-          <ul class="nav">
-            
-            
-            
+    <div class="md-shell">
+      <div class="md-drawer-scrim" id="md-drawer-scrim"></div>
 
-
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/archive/">Archive</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/categories/">Categories</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/pages/">Pages</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/tags/">Tags</a></li>
-      	
-      
-    
-  
-
-
-
-          </ul>
+      <!-- MD3 Navigation Drawer: permanent on desktop (>= 840px), modal on mobile -->
+      <aside class="md-drawer" id="md-drawer" aria-label="Post timeline navigation">
+        <div class="md-drawer__header">
+          <a class="md-drawer__brand" href="/">
+            <span class="md-brand-mark">Y</span>
+            <span class="md-drawer__brand-text">Yume</span>
+          </a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
         </div>
-      </div>
-    </div>
 
-    <div class="container-narrow">
+        <nav class="md-drawer__quick-links" aria-label="Quick links">
+          <a class="md-quick-pill" href="/">首页</a>
+          <a class="md-quick-pill" href="/tags/">标签</a>
+        </nav>
 
-      <div class="content">
+        <nav class="md-drawer__timeline" aria-label="Timeline">
+          
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2013</span>
+              <span class="md-timeline-year__count">4</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/05/30/sliding-puzzle/" title="滑块游戏">
+                  <time class="md-timeline-item__date" datetime="2013-05-30T00:00:00+00:00">05-30</time>
+                  <span class="md-timeline-item__title">滑块游戏</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">
+                  <time class="md-timeline-item__date" datetime="2013-04-27T00:00:00+00:00">04-27</time>
+                  <span class="md-timeline-item__title">多线程程序中使用 Fork/Exec</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">
+                  <time class="md-timeline-item__date" datetime="2013-03-27T00:00:00+00:00">03-27</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/01/linux-network-emulator/" title="网络虚拟化技术（一）: Linux网络虚拟化">
+                  <time class="md-timeline-item__date" datetime="2013-03-01T00:00:00+00:00">03-01</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（一）: Linux网络虚拟化</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2012</span>
+              <span class="md-timeline-year__count">6</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/10/16/understand-functional-programming/" title="理解函数语言">
+                  <time class="md-timeline-item__date" datetime="2012-10-16T00:00:00+00:00">10-16</time>
+                  <span class="md-timeline-item__title">理解函数语言</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/08/20/tty-multi-tasking/" title="Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）">
+                  <time class="md-timeline-item__date" datetime="2012-08-20T00:00:00+00:00">08-20</time>
+                  <span class="md-timeline-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">
+                  <time class="md-timeline-item__date" datetime="2012-06-25T00:00:00+00:00">06-25</time>
+                  <span class="md-timeline-item__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">
+                  <time class="md-timeline-item__date" datetime="2012-05-16T00:00:00+00:00">05-16</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-30T00:00:00+00:00">01-30</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-18T00:00:00+00:00">01-18</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（三）: delimited continuation</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2011</span>
+              <span class="md-timeline-year__count">11</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-12-20T00:00:00+00:00">12-20</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（二）: stackful coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/probability-problem/" title="云峰的餐盒饭问题">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">云峰的餐盒饭问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">for loop is EVIL !!</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/11/15/abstract-control-1-stackless-coroutine/" title="高阶流程控制语句（一）： stackless coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-11-15T00:00:00+00:00">11-15</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（一）： stackless coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">
+                  <time class="md-timeline-item__date" datetime="2011-10-31T00:00:00+00:00">10-31</time>
+                  <span class="md-timeline-item__title">Call/CC与Node.js</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">
+                  <time class="md-timeline-item__date" datetime="2011-07-08T00:00:00+00:00">07-08</time>
+                  <span class="md-timeline-item__title">整理背包问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">
+                  <time class="md-timeline-item__date" datetime="2011-03-03T00:00:00+00:00">03-03</time>
+                  <span class="md-timeline-item__title">自己动手修改Android程序 - twicca改造</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">
+                  <time class="md-timeline-item__date" datetime="2011-02-11T00:00:00+00:00">02-11</time>
+                  <span class="md-timeline-item__title">使用fakeroot模拟root权限执行程序</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item is-active" href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">
+                  <time class="md-timeline-item__date" datetime="2011-01-05T00:00:00+00:00">01-05</time>
+                  <span class="md-timeline-item__title">用矩阵解概率问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">
+                  <time class="md-timeline-item__date" datetime="2011-01-04T00:00:00+00:00">01-04</time>
+                  <span class="md-timeline-item__title">用scheme实现lambda-calculus</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/03/hello-world/" title="Hello World">
+                  <time class="md-timeline-item__date" datetime="2011-01-03T00:00:00+00:00">01-03</time>
+                  <span class="md-timeline-item__title">Hello World</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+        </nav>
+      </aside>
+
+      <div class="md-main-pane">
+        <!-- Mobile: MD3 Small Top App Bar (< 840px) -->
+        <header class="md-top-app-bar">
+          <button type="button" class="md-icon-btn" id="md-drawer-open" aria-label="Open navigation drawer" title="打开目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <a class="md-top-app-bar__title" href="/">Yume</a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </header>
+
+        <main class="md-container">
+          
+
+<article class="md-article">
+  <header class="md-article-header">
+    <h1 class="md-article-title">用矩阵解概率问题</h1>
+    
+    <div class="md-article-meta">
+      <span class="md-meta-pill">2011-01-05</span>
+      
         
-
-<div class="page-header">
-  <h1>用矩阵解概率问题 </h1>
-</div>
-
-<div class="row-fluid post-full">
-  <div class="span12">
-    <div class="date">
-      <span>05 January 2011</span>
+          <a class="md-chip md-chip--sm" href="/tags/#math-ref">math</a>
+        
+      
     </div>
-    <div class="content">
-      <script type="text/x-mathjax-config">
-  MathJax.Hub.Config({
-    tex2jax: {
-      inlineMath: [ ['$','$'] ],
-      processEscapes: true
-    }
-  });
-</script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML">
-</script>
-<div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+  </header>
 
-<p>
-</p>
-<a name="preamble"></a>
-<p>在做topcoder的时候, 遇到了一个 <a href="http://www.topcoder.com/stat?c=problem_statement&amp;pm=10744">很有趣的问题</a></p>
+  <div class="md-content">
+    <p>在做topcoder的时候, 遇到了一个 <a href="http://www.topcoder.com/stat?c=problem_statement&amp;pm=10744">很有趣的问题</a></p>
+
 <p>问题描述是这样的:
 有n种不同的糖果,分成n堆,每种一堆,每堆C个. 从这n*C个糖果中随机选出两个交换, 交换S次后, 每堆糖果中各种糖果出现的概率是多少. 假设每种糖果的价值是 $ Value_{i} $ , 那么每堆糖果中任意一个糖果的价值期望是多少.</p>
+
 <p>我们使用矩阵P描述每种糖果在每堆中的概率, 那么P[i][j]表示第i种糖果在第j堆中的出现概率. 开始的时候第i堆只有第i种糖果, 表示成矩阵就是</p>
-<p>$ \begin{bmatrix} 1 &amp; &amp; &amp; &amp; &amp; &amp; \\ &amp; 1 &amp; &amp; &amp; &amp; &amp; \\ &amp; &amp; 1 &amp; &amp; &amp; &amp; \\ &amp; &amp; &amp; \ddots &amp; &amp; &amp; \\ &amp; &amp; &amp; &amp; 1 &amp; &amp; \\ &amp; &amp; &amp; &amp; &amp; 1 &amp; \\ &amp; &amp; &amp; &amp; &amp; &amp; 1 \end{bmatrix} $</p>
+
+\[\begin{bmatrix} 1 &amp; &amp; &amp; &amp; &amp; &amp; \\ &amp; 1 &amp; &amp; &amp; &amp; &amp; \\ &amp; &amp; 1 &amp; &amp; &amp; &amp; \\ &amp; &amp; &amp; \ddots &amp; &amp; &amp; \\ &amp; &amp; &amp; &amp; 1 &amp; &amp; \\ &amp; &amp; &amp; &amp; &amp; 1 &amp; \\ &amp; &amp; &amp; &amp; &amp; &amp; 1 \end{bmatrix}\]
+
 <p>每个交换操作都使用乘以相应的变换矩阵表示, 比如交换第i堆与第j堆中的一个糖果, 就是把第i堆的 $ 1 \over C $ 移动到第j堆, 反过来第j堆的 $ 1 \over C $ 移动到第i堆, 所以变换矩阵如下:</p>
-<p>$
-\begin{bmatrix}
+
+\[\begin{bmatrix}
  1 &amp; &amp;i &amp; &amp;j &amp; &amp; \\
  &amp;\ddots &amp; &amp; &amp; &amp; &amp; \\
 i &amp; &amp;C - 1 \over C &amp;\cdots &amp;1 \over C &amp; &amp; \\
@@ -177,10 +317,11 @@ i &amp; &amp;C - 1 \over C &amp;\cdots &amp;1 \over C &amp; &amp; \\
 j &amp; &amp;1 \over C &amp;\cdots &amp;C - 1 \over C &amp; &amp; \\
  &amp; &amp; &amp; &amp; &amp;\ddots &amp; \\
  &amp; &amp; &amp; &amp; &amp; &amp;1
-\end{bmatrix}
-$</p>
-<p>然后找到所有变换矩阵(一共 $ n*(n-1) \over 2 $ 个), 并且乘以他们被使用的概率( $C*C \over nC*(nC-1)/2$ ), 累加起来</p>
-<p>$\sum_{0 &lt;= i &lt; j &lt; n}^{ }
+\end{bmatrix}\]
+
+<p>然后找到所有变换矩阵(一共 $ n<em>(n-1) \over 2 $ 个), 并且乘以他们被使用的概率( $C</em>C \over nC*(nC-1)/2$ ), 累加起来</p>
+
+\[\sum_{0 &lt;= i &lt; j &lt; n}^{ }
 \begin{bmatrix}
  1 &amp; &amp;i &amp; &amp;j &amp; &amp; \\
  &amp;\ddots &amp; &amp; &amp; &amp; &amp; \\
@@ -190,10 +331,11 @@ j &amp; &amp;1 \over C &amp;\cdots &amp;C - 1 \over C &amp; &amp; \\
  &amp; &amp; &amp; &amp; &amp;\ddots &amp; \\
  &amp; &amp; &amp; &amp; &amp; &amp;1
 \end{bmatrix} * {C*C \over nC*(nC-1)/2}
-\Rightarrow A
-$</p>
+\Rightarrow A\]
+
 <p>最后加上交换的两个糖果来自同一堆的变换矩阵乘以来自同一堆的概率($C-1 \over n*C - 1$)</p>
-<p>$\begin{bmatrix}
+
+\[\begin{bmatrix}
 1 &amp; &amp; &amp; &amp; &amp; &amp; \\
  &amp;1 &amp; &amp; &amp; &amp; &amp; \\
  &amp; &amp;1 &amp; &amp; &amp; &amp; \\
@@ -202,198 +344,200 @@ $</p>
  &amp; &amp; &amp; &amp; &amp;1 &amp; \\
  &amp; &amp; &amp; &amp; &amp; &amp;1
 \end{bmatrix} * {C-1 \over n*C - 1}
-\Rightarrow B$</p>
+\Rightarrow B\]
+
 <p>这样就得到了一次交换的变换矩阵.
 因为需要做S次交换, 所以要计算这个变换矩阵的S次方, 这样就得到了变换结果的概率矩阵.</p>
+
 <p>$ {(A + B)}^{S} \Rightarrow P$</p>
+
 <p>最后价值期望就是乘以价值矩阵</p>
-<p>$
-\begin{bmatrix}
+
+\[\begin{bmatrix}
 Value_{1} &amp; \cdots  &amp; Value_{n}
 \end{bmatrix}
-* P$</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt><font color="#008080">class</font> CandyBox <font color="#FF0000">{</font>
-<b><font color="#008080">public:</font></b>
-        vector <font color="#990000">&lt;</font><font color="#009900">double</font><font color="#990000">&gt;</font> <b><font color="#000000">expectedScore</font></b><font color="#990000">(</font><font color="#009900">int</font><font color="#990000">,</font> vector <font color="#990000">&lt;</font><font color="#009900">int</font><font color="#990000">&gt;,</font> <font color="#009900">int</font><font color="#990000">);</font>
-<font color="#FF0000">}</font><font color="#990000">;</font>
+* P\]
 
-<font color="#009900">int</font> n<font color="#990000">;</font>
-<b><font color="#000080">#define</font></b> N <font color="#993399">50</font>
-<font color="#009900">double</font> m1<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">];</font>
-<font color="#009900">double</font> m2<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">];</font>
-<font color="#009900">double</font> m3<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">];</font>
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">class</span> <span class="n">CandyBox</span> <span class="p">{</span>
+<span class="nl">public:</span>
+	<span class="n">vector</span> <span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span> <span class="n">expectedScore</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span> <span class="n">vector</span> <span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span>
+<span class="p">};</span>
 
-<font color="#009900">void</font> <b><font color="#000000">matrix_times</font></b><font color="#990000">(</font><font color="#009900">double</font> result<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">],</font> <font color="#009900">double</font> c<font color="#990000">)</font> <font color="#FF0000">{</font>
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                        result<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">*=</font> c<font color="#990000">;</font>
-<font color="#FF0000">}</font>
+<span class="kt">int</span> <span class="n">n</span><span class="p">;</span>
+<span class="cp">#define N 50
+</span><span class="kt">double</span> <span class="n">m1</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">double</span> <span class="n">m2</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">double</span> <span class="n">m3</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
 
-<font color="#009900">void</font> <b><font color="#000000">matrix_plus</font></b><font color="#990000">(</font><font color="#009900">double</font> result<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">],</font> <font color="#009900">double</font> m<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">])</font> <font color="#FF0000">{</font>
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                        result<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">+=</font> m<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">];</font>
-<font color="#FF0000">}</font>
+<span class="kt">void</span> <span class="nf">matrix_times</span><span class="p">(</span><span class="kt">double</span> <span class="n">result</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">],</span> <span class="kt">double</span> <span class="n">c</span><span class="p">)</span> <span class="p">{</span>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+			<span class="n">result</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">*=</span> <span class="n">c</span><span class="p">;</span>
+<span class="p">}</span>
 
-<font color="#009900">void</font> <b><font color="#000000">matrix_mul</font></b><font color="#990000">(</font><font color="#009900">double</font> result<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">],</font> <font color="#009900">double</font> m1<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">],</font> <font color="#009900">double</font> m2<font color="#990000">[</font>N<font color="#990000">][</font>N<font color="#990000">])</font> <font color="#FF0000">{</font>
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font> <font color="#FF0000">{</font>
-                        result<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font>
-                        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> k <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> k <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>k<font color="#990000">)</font>
-                                result<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">+=</font> m1<font color="#990000">[</font>i<font color="#990000">][</font>k<font color="#990000">]</font> <font color="#990000">*</font> m2<font color="#990000">[</font>k<font color="#990000">][</font>j<font color="#990000">];</font>
-                <font color="#FF0000">}</font>
-<font color="#FF0000">}</font>
+<span class="kt">void</span> <span class="nf">matrix_plus</span><span class="p">(</span><span class="kt">double</span> <span class="n">result</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">],</span> <span class="kt">double</span> <span class="n">m</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">])</span> <span class="p">{</span>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+			<span class="n">result</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">m</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">];</span>
+<span class="p">}</span>
 
-vector <font color="#990000">&lt;</font><font color="#009900">double</font><font color="#990000">&gt;</font> CandyBox<font color="#990000">::</font><b><font color="#000000">expectedScore</font></b><font color="#990000">(</font><font color="#009900">int</font> C<font color="#990000">,</font> vector <font color="#990000">&lt;</font><font color="#009900">int</font><font color="#990000">&gt;</font> score<font color="#990000">,</font> <font color="#009900">int</font> S<font color="#990000">)</font> <font color="#FF0000">{</font>
-        n <font color="#990000">=</font> score<font color="#990000">.</font><b><font color="#000000">size</font></b><font color="#990000">();</font>
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                        m1<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font>
+<span class="kt">void</span> <span class="nf">matrix_mul</span><span class="p">(</span><span class="kt">double</span> <span class="n">result</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">],</span> <span class="kt">double</span> <span class="n">m1</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">],</span> <span class="kt">double</span> <span class="n">m2</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">])</span> <span class="p">{</span>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+			<span class="n">result</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+			<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">k</span><span class="p">)</span>
+				<span class="n">result</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">m1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">m2</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">j</span><span class="p">];</span>
+		<span class="p">}</span>
+<span class="p">}</span>
 
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                        m3<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">=</font> i <font color="#990000">==</font> j <font color="#990000">?</font> <font color="#993399">1</font> <font color="#990000">:</font> <font color="#993399">0</font><font color="#990000">;</font>
+<span class="n">vector</span> <span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span> <span class="n">CandyBox</span><span class="o">::</span><span class="n">expectedScore</span><span class="p">(</span><span class="kt">int</span> <span class="n">C</span><span class="p">,</span> <span class="n">vector</span> <span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">score</span><span class="p">,</span> <span class="kt">int</span> <span class="n">S</span><span class="p">)</span> <span class="p">{</span>
+	<span class="n">n</span> <span class="o">=</span> <span class="n">score</span><span class="p">.</span><span class="n">size</span><span class="p">();</span>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+			<span class="n">m1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
 
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font> <font color="#FF0000">{</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> i <font color="#990000">+</font> <font color="#993399">1</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font> <font color="#FF0000">{</font>
-                        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> x <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> x <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>x<font color="#990000">)</font> <font color="#FF0000">{</font>
-                                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> y <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> y <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>y<font color="#990000">)</font>
-                                        <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>x <font color="#990000">==</font> i <font color="#990000">&amp;&amp;</font> y <font color="#990000">==</font> i<font color="#990000">)</font>
-                                                m2<font color="#990000">[</font>x<font color="#990000">][</font>y<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">1.0</font> <font color="#990000">-</font> <font color="#993399">1.0</font><font color="#990000">/</font>C<font color="#990000">;</font>
-                                        <b><font color="#0000FF">else</font></b> <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>x <font color="#990000">==</font> i <font color="#990000">&amp;&amp;</font> y <font color="#990000">==</font> j<font color="#990000">)</font>
-                                                m2<font color="#990000">[</font>x<font color="#990000">][</font>y<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">1.0</font><font color="#990000">/</font>C<font color="#990000">;</font>
-                                        <b><font color="#0000FF">else</font></b> <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>x <font color="#990000">==</font> j <font color="#990000">&amp;&amp;</font> y <font color="#990000">==</font> i<font color="#990000">)</font>
-                                                m2<font color="#990000">[</font>x<font color="#990000">][</font>y<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">1.0</font><font color="#990000">/</font>C<font color="#990000">;</font>
-                                        <b><font color="#0000FF">else</font></b> <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>x <font color="#990000">==</font> j <font color="#990000">&amp;&amp;</font> y <font color="#990000">==</font> j<font color="#990000">)</font>
-                                                m2<font color="#990000">[</font>x<font color="#990000">][</font>y<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">1.0</font> <font color="#990000">-</font> <font color="#993399">1.0</font><font color="#990000">/</font>C<font color="#990000">;</font>
-                                        <b><font color="#0000FF">else</font></b> <b><font color="#0000FF">if</font></b> <font color="#990000">(</font>x <font color="#990000">==</font> y<font color="#990000">)</font>
-                                                m2<font color="#990000">[</font>x<font color="#990000">][</font>y<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">1</font><font color="#990000">;</font>
-                                        <b><font color="#0000FF">else</font></b>
-                                                m2<font color="#990000">[</font>x<font color="#990000">][</font>y<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font>
-                        <font color="#FF0000">}</font>
-                        <b><font color="#000000">matrix_plus</font></b><font color="#990000">(</font>m1<font color="#990000">,</font> m2<font color="#990000">);</font>
-                <font color="#FF0000">}</font>
-        <font color="#FF0000">}</font>
-        <b><font color="#000000">matrix_times</font></b><font color="#990000">(</font>m1<font color="#990000">,</font> <font color="#993399">2.0</font><font color="#990000">*</font>C<font color="#990000">*</font>C<font color="#990000">/((</font>n<font color="#990000">*</font>C<font color="#990000">)*(</font>n<font color="#990000">*</font>C <font color="#990000">-</font> <font color="#993399">1</font><font color="#990000">)));</font>
-        <b><font color="#000000">matrix_times</font></b><font color="#990000">(</font>m3<font color="#990000">,</font> <font color="#990000">((</font><font color="#009900">double</font><font color="#990000">)(</font>C<font color="#990000">-</font><font color="#993399">1</font><font color="#990000">))/(</font>n<font color="#990000">*</font>C <font color="#990000">-</font> <font color="#993399">1</font><font color="#990000">)),</font>
-        <b><font color="#000000">matrix_plus</font></b><font color="#990000">(</font>m1<font color="#990000">,</font> m3<font color="#990000">);</font>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+			<span class="n">m3</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span> <span class="o">?</span> <span class="mi">1</span> <span class="o">:</span> <span class="mi">0</span><span class="p">;</span>
 
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                        m3<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">=</font> i <font color="#990000">==</font> j <font color="#990000">?</font> <font color="#993399">1</font> <font color="#990000">:</font> <font color="#993399">0</font><font color="#990000">;</font>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+			<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">x</span><span class="p">)</span> <span class="p">{</span>
+				<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">y</span><span class="p">)</span>
+					<span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">i</span> <span class="o">&amp;&amp;</span> <span class="n">y</span> <span class="o">==</span> <span class="n">i</span><span class="p">)</span>
+						<span class="n">m2</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">.</span><span class="mi">0</span> <span class="o">-</span> <span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="o">/</span><span class="n">C</span><span class="p">;</span>
+					<span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">i</span> <span class="o">&amp;&amp;</span> <span class="n">y</span> <span class="o">==</span> <span class="n">j</span><span class="p">)</span>
+						<span class="n">m2</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="o">/</span><span class="n">C</span><span class="p">;</span>
+					<span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">j</span> <span class="o">&amp;&amp;</span> <span class="n">y</span> <span class="o">==</span> <span class="n">i</span><span class="p">)</span>
+						<span class="n">m2</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="o">/</span><span class="n">C</span><span class="p">;</span>
+					<span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">j</span> <span class="o">&amp;&amp;</span> <span class="n">y</span> <span class="o">==</span> <span class="n">j</span><span class="p">)</span>
+						<span class="n">m2</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">.</span><span class="mi">0</span> <span class="o">-</span> <span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="o">/</span><span class="n">C</span><span class="p">;</span>
+					<span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">y</span><span class="p">)</span>
+						<span class="n">m2</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+					<span class="k">else</span>
+						<span class="n">m2</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+			<span class="p">}</span>
+			<span class="n">matrix_plus</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span> <span class="n">m2</span><span class="p">);</span>
+		<span class="p">}</span>
+	<span class="p">}</span>
+	<span class="n">matrix_times</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span> <span class="mi">2</span><span class="p">.</span><span class="mi">0</span><span class="o">*</span><span class="n">C</span><span class="o">*</span><span class="n">C</span><span class="o">/</span><span class="p">((</span><span class="n">n</span><span class="o">*</span><span class="n">C</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">n</span><span class="o">*</span><span class="n">C</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)));</span>
+	<span class="n">matrix_times</span><span class="p">(</span><span class="n">m3</span><span class="p">,</span> <span class="p">((</span><span class="kt">double</span><span class="p">)(</span><span class="n">C</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">/</span><span class="p">(</span><span class="n">n</span><span class="o">*</span><span class="n">C</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)),</span> 
+	<span class="n">matrix_plus</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span> <span class="n">m3</span><span class="p">);</span>
 
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> S<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font> <font color="#FF0000">{</font>
-                <b><font color="#000000">matrix_mul</font></b><font color="#990000">(</font>m2<font color="#990000">,</font> m3<font color="#990000">,</font> m1<font color="#990000">);</font>
-                <b><font color="#000000">memcpy</font></b><font color="#990000">(</font>m3<font color="#990000">,</font> m2<font color="#990000">,</font> <b><font color="#0000FF">sizeof</font></b><font color="#990000">(</font>m2<font color="#990000">));</font>
-        <font color="#FF0000">}</font>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+			<span class="n">m3</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span> <span class="o">?</span> <span class="mi">1</span> <span class="o">:</span> <span class="mi">0</span><span class="p">;</span>
 
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                m2<font color="#990000">[</font><font color="#993399">0</font><font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">=</font> score<font color="#990000">[</font>j<font color="#990000">];</font>
-        <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> i <font color="#990000">=</font> <font color="#993399">1</font><font color="#990000">;</font> i <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>i<font color="#990000">)</font>
-                <b><font color="#0000FF">for</font></b> <font color="#990000">(</font><font color="#009900">int</font> j <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font> j <font color="#990000">&lt;</font> n<font color="#990000">;</font> <font color="#990000">++</font>j<font color="#990000">)</font>
-                        m2<font color="#990000">[</font>i<font color="#990000">][</font>j<font color="#990000">]</font> <font color="#990000">=</font> <font color="#993399">0</font><font color="#990000">;</font>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">S</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+		<span class="n">matrix_mul</span><span class="p">(</span><span class="n">m2</span><span class="p">,</span> <span class="n">m3</span><span class="p">,</span> <span class="n">m1</span><span class="p">);</span>
+		<span class="n">memcpy</span><span class="p">(</span><span class="n">m3</span><span class="p">,</span> <span class="n">m2</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">m2</span><span class="p">));</span>
+	<span class="p">}</span>
 
-        <b><font color="#000000">matrix_mul</font></b><font color="#990000">(</font>m1<font color="#990000">,</font> m2<font color="#990000">,</font> m3<font color="#990000">);</font>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+		<span class="n">m2</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">score</span><span class="p">[</span><span class="n">j</span><span class="p">];</span>
+	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+			<span class="n">m2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
 
-        <b><font color="#0000FF">return</font></b> vector<font color="#990000">&lt;</font><font color="#009900">double</font><font color="#990000">&gt;(</font>m1<font color="#990000">[</font><font color="#993399">0</font><font color="#990000">],</font> m1<font color="#990000">[</font><font color="#993399">0</font><font color="#990000">]</font> <font color="#990000">+</font> n<font color="#990000">);</font>
-<font color="#FF0000">}</font></tt></pre></td></tr></table>
+	<span class="n">matrix_mul</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span> <span class="n">m2</span><span class="p">,</span> <span class="n">m3</span><span class="p">);</span>
+
+	<span class="k">return</span> <span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m1</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">m1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">n</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
 <p>后记： 其实算法还有很多可以优化的地方</p>
-<ol type="1">
-<li>
-<p>
-一次变换的矩阵可以直接用公式算出来，是一个对角阵，主对角线上的元素相同，其他元素相同，所以只需要用一个pair&lt;double, double&gt;就可以存下来了
-</p>
-</li>
-<li>
-<p>
-求一个对角阵的S次方，结果还是一个对角阵。
-</p>
-</li>
-<li>
-<p>
-总时间复杂度可以优化到O(S*n)，空间复杂度O(1)
-</p>
-</li>
+
+<ol>
+  <li>一次变换的矩阵可以直接用公式算出来，是一个对角阵，主对角线上的元素相同，其他元素相同，所以只需要用一个pair&lt;double, double&gt;就可以存下来了</li>
+  <li>求一个对角阵的S次方，结果还是一个对角阵。</li>
+  <li>总时间复杂度可以优化到O(S*n)，空间复杂度O(1)</li>
 </ol>
-</div>
-<div id="footnotes"><hr></div>
-
-    </div>
-
-    
-
-  
-    <ul class="tag_box inline">
-      <li><i class="icon-tags"></i></li>
-      
-      
-
-
-  
-     
-    	<li><a href="/tags.html#math-ref">math <span>4</span></a></li>
-    
-  
-
-
-
-    </ul>
-    
-
-    <hr>
-    <div class="pagination">
-      <ul>
-      
-        <li class="prev"><a href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">&larr; Previous</a></li>
-      
-        <li><a href="/archive.html">Archive</a></li>
-      
-        <li class="next"><a href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">Next &rarr;</a></li>
-      
-      </ul>
-    </div>
-    <hr>
-    
-
-
-  <div id="disqus_thread"></div>
-<script type="text/javascript">
-    
-    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
-    
-    /* * * DON'T EDIT BELOW THIS LINE * * */
-    (function() {
-        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
-
-
-
-
 
   </div>
-</div>
+
+  <nav class="md-post-nav" aria-label="Post navigation">
+    
+      <a class="md-nav-card md-nav-card--prev" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/">
+        <span class="md-nav-card__eyebrow">&larr; 上一篇</span>
+        <span class="md-nav-card__title">用scheme实现lambda-calculus</span>
+      </a>
+    
+
+    
+      <a class="md-nav-card md-nav-card--next" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/">
+        <span class="md-nav-card__eyebrow">下一篇 &rarr;</span>
+        <span class="md-nav-card__title">使用fakeroot模拟root权限执行程序</span>
+      </a>
+    
+  </nav>
+
+  
+
+</article>
 
 
+
+          <footer class="md-footer">
+            <p>&copy; 2026 Zang MingJie &middot; <a href="/atom.xml">Atom</a> &middot; <a href="/rss.xml">RSS</a> &middot; <a href="https://github.com/kghost">GitHub</a></p>
+          </footer>
+        </main>
       </div>
-      <hr>
-      <footer>
-        <p>&copy; 2026 Zang MingJie
-          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
-          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
-        </p>
-      </footer>
-
     </div>
 
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+        window.__getEffectiveTheme = function () {
+          var attr = root.getAttribute('data-theme');
+          if (attr === 'light' || attr === 'dark') return attr;
+          return mq.matches ? 'dark' : 'light';
+        };
+
+        document.querySelectorAll('.md-theme-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = window.__getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: next } }));
+          });
+        });
+
+        mq.addEventListener('change', function () {
+          if (!root.getAttribute('data-theme')) {
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: window.__getEffectiveTheme() } }));
+          }
+        });
+
+        // Mobile modal drawer toggle
+        var drawer = document.getElementById('md-drawer');
+        var scrim = document.getElementById('md-drawer-scrim');
+        var openBtn = document.getElementById('md-drawer-open');
+        function closeDrawer() {
+          drawer.classList.remove('is-open');
+          scrim.classList.remove('is-open');
+        }
+        if (openBtn && drawer && scrim) {
+          openBtn.addEventListener('click', function () {
+            drawer.classList.add('is-open');
+            scrim.classList.add('is-open');
+          });
+          scrim.addEventListener('click', closeDrawer);
+          drawer.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', closeDrawer);
+          });
+        }
+
+        // Scroll active timeline item into view inside the drawer
+        var active = document.querySelector('.md-timeline-item.is-active');
+        if (active) {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+      })();
+    </script>
+
+    
   </body>
 </html>
 

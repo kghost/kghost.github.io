@@ -1,58 +1,48 @@
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
-    <title>Categories</title>
+    <title>分类 - Yume</title>
     
     <meta name="author" content="Zang MingJie">
-
-    <!-- Enable responsive viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
 
-    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <!-- Le styles -->
-    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
-    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
-
-    <!-- Asciidoc -->
-    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
-    <script type="text/javascript">
-        asciidoc.install();
+    <!-- Apply saved theme before paint to avoid flash -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
     </script>
 
-    <!-- Le fav and touch icons -->
-  <!-- Update these with your own images
-    <link rel="shortcut icon" href="images/favicon.ico">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
-  -->
+    <!-- MD3 styles & dual light/dark Rouge syntax highlighting -->
+    <link href="/assets/themes/md3/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/assets/themes/md3/css/syntax.css" rel="stylesheet" type="text/css" media="all">
+
+    
 
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
 
+    <!-- canonical URL (primary site) -->
+    <link rel="canonical" href="https://blog.kghost.info/categories/">
+
     
 
 
-  <script type="text/javascript">
-  var _gaq = _gaq || [];
-  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
-  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
-  _gaq.push(['_setAccount', 'UA-20570375-1']);
-  _gaq.push(['_trackPageview']);
-
-  (function() {
-    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-  })();
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV2NXRSYWB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZV2NXRSYWB');
 </script>
 
 
@@ -61,122 +51,310 @@
   </head>
 
   <body>
-    <div class="navbar">
-      <div class="navbar-inner">
-        <div class="container-narrow">
-          <a class="brand" href="/">Yume</a>
-          <ul class="nav">
-            
-            
-            
+    <div class="md-shell">
+      <div class="md-drawer-scrim" id="md-drawer-scrim"></div>
 
-
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/archive/">Archive</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li class="active"><a href="/categories/" class="active">Categories</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/pages/">Pages</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/tags/">Tags</a></li>
-      	
-      
-    
-  
-
-
-
-          </ul>
+      <!-- MD3 Navigation Drawer: permanent on desktop (>= 840px), modal on mobile -->
+      <aside class="md-drawer" id="md-drawer" aria-label="Post timeline navigation">
+        <div class="md-drawer__header">
+          <a class="md-drawer__brand" href="/">
+            <span class="md-brand-mark">Y</span>
+            <span class="md-drawer__brand-text">Yume</span>
+          </a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
         </div>
+
+        <nav class="md-drawer__quick-links" aria-label="Quick links">
+          <a class="md-quick-pill" href="/">首页</a>
+          <a class="md-quick-pill" href="/tags/">标签</a>
+        </nav>
+
+        <nav class="md-drawer__timeline" aria-label="Timeline">
+          
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2013</span>
+              <span class="md-timeline-year__count">4</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/05/30/sliding-puzzle/" title="滑块游戏">
+                  <time class="md-timeline-item__date" datetime="2013-05-30T00:00:00+00:00">05-30</time>
+                  <span class="md-timeline-item__title">滑块游戏</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">
+                  <time class="md-timeline-item__date" datetime="2013-04-27T00:00:00+00:00">04-27</time>
+                  <span class="md-timeline-item__title">多线程程序中使用 Fork/Exec</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">
+                  <time class="md-timeline-item__date" datetime="2013-03-27T00:00:00+00:00">03-27</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/01/linux-network-emulator/" title="网络虚拟化技术（一）: Linux网络虚拟化">
+                  <time class="md-timeline-item__date" datetime="2013-03-01T00:00:00+00:00">03-01</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（一）: Linux网络虚拟化</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2012</span>
+              <span class="md-timeline-year__count">6</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/10/16/understand-functional-programming/" title="理解函数语言">
+                  <time class="md-timeline-item__date" datetime="2012-10-16T00:00:00+00:00">10-16</time>
+                  <span class="md-timeline-item__title">理解函数语言</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/08/20/tty-multi-tasking/" title="Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）">
+                  <time class="md-timeline-item__date" datetime="2012-08-20T00:00:00+00:00">08-20</time>
+                  <span class="md-timeline-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">
+                  <time class="md-timeline-item__date" datetime="2012-06-25T00:00:00+00:00">06-25</time>
+                  <span class="md-timeline-item__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">
+                  <time class="md-timeline-item__date" datetime="2012-05-16T00:00:00+00:00">05-16</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-30T00:00:00+00:00">01-30</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-18T00:00:00+00:00">01-18</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（三）: delimited continuation</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2011</span>
+              <span class="md-timeline-year__count">11</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-12-20T00:00:00+00:00">12-20</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（二）: stackful coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/probability-problem/" title="云峰的餐盒饭问题">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">云峰的餐盒饭问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">for loop is EVIL !!</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/11/15/abstract-control-1-stackless-coroutine/" title="高阶流程控制语句（一）： stackless coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-11-15T00:00:00+00:00">11-15</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（一）： stackless coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">
+                  <time class="md-timeline-item__date" datetime="2011-10-31T00:00:00+00:00">10-31</time>
+                  <span class="md-timeline-item__title">Call/CC与Node.js</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">
+                  <time class="md-timeline-item__date" datetime="2011-07-08T00:00:00+00:00">07-08</time>
+                  <span class="md-timeline-item__title">整理背包问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">
+                  <time class="md-timeline-item__date" datetime="2011-03-03T00:00:00+00:00">03-03</time>
+                  <span class="md-timeline-item__title">自己动手修改Android程序 - twicca改造</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">
+                  <time class="md-timeline-item__date" datetime="2011-02-11T00:00:00+00:00">02-11</time>
+                  <span class="md-timeline-item__title">使用fakeroot模拟root权限执行程序</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">
+                  <time class="md-timeline-item__date" datetime="2011-01-05T00:00:00+00:00">01-05</time>
+                  <span class="md-timeline-item__title">用矩阵解概率问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">
+                  <time class="md-timeline-item__date" datetime="2011-01-04T00:00:00+00:00">01-04</time>
+                  <span class="md-timeline-item__title">用scheme实现lambda-calculus</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/03/hello-world/" title="Hello World">
+                  <time class="md-timeline-item__date" datetime="2011-01-03T00:00:00+00:00">01-03</time>
+                  <span class="md-timeline-item__title">Hello World</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+        </nav>
+      </aside>
+
+      <div class="md-main-pane">
+        <!-- Mobile: MD3 Small Top App Bar (< 840px) -->
+        <header class="md-top-app-bar">
+          <button type="button" class="md-icon-btn" id="md-drawer-open" aria-label="Open navigation drawer" title="打开目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <a class="md-top-app-bar__title" href="/">Yume</a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </header>
+
+        <main class="md-container">
+          
+
+
+<header class="md-page-header">
+  <h1 class="md-display-title">分类</h1>
+  <p class="md-page-subtitle">按分类浏览文章</p>
+</header>
+
+<div class="md-content">
+  
+
+
+
+<div class="md-empty-state">
+  <p class="md-empty-state__title">暂无分类</p>
+  <p class="md-empty-state__desc">当前文章使用标签（Tags）进行归类，你可以前往标签页浏览。</p>
+  <a class="md-btn md-btn--tonal" href="/tags/">前往标签</a>
+</div>
+
+
+</div>
+
+
+
+
+          <footer class="md-footer">
+            <p>&copy; 2026 Zang MingJie &middot; <a href="/atom.xml">Atom</a> &middot; <a href="/rss.xml">RSS</a> &middot; <a href="https://github.com/kghost">GitHub</a></p>
+          </footer>
+        </main>
       </div>
     </div>
 
-    <div class="container-narrow">
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
 
-      <div class="content">
-        
+        window.__getEffectiveTheme = function () {
+          var attr = root.getAttribute('data-theme');
+          if (attr === 'light' || attr === 'dark') return attr;
+          return mq.matches ? 'dark' : 'light';
+        };
 
-<div class="page-header">
-  <h1>Categories </h1>
-</div>
+        document.querySelectorAll('.md-theme-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = window.__getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: next } }));
+          });
+        });
 
-<div class="row-fluid">
-  <div class="span12">
+        mq.addEventListener('change', function () {
+          if (!root.getAttribute('data-theme')) {
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: window.__getEffectiveTheme() } }));
+          }
+        });
+
+        // Mobile modal drawer toggle
+        var drawer = document.getElementById('md-drawer');
+        var scrim = document.getElementById('md-drawer-scrim');
+        var openBtn = document.getElementById('md-drawer-open');
+        function closeDrawer() {
+          drawer.classList.remove('is-open');
+          scrim.classList.remove('is-open');
+        }
+        if (openBtn && drawer && scrim) {
+          openBtn.addEventListener('click', function () {
+            drawer.classList.add('is-open');
+            scrim.classList.add('is-open');
+          });
+          scrim.addEventListener('click', closeDrawer);
+          drawer.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', closeDrawer);
+          });
+        }
+
+        // Scroll active timeline item into view inside the drawer
+        var active = document.querySelector('.md-timeline-item.is-active');
+        if (active) {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+      })();
+    </script>
+
     
-
-
-<ul class="tag_box inline">
-  
-  
-
-
-  
-    
-  
-
-
-</ul>
-
-
-
-
-
-  </div>
-</div>
-
-
-      </div>
-      <hr>
-      <footer>
-        <p>&copy; 2026 Zang MingJie
-          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
-          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
-        </p>
-      </footer>
-
-    </div>
-
   </body>
 </html>
 

@@ -1,58 +1,48 @@
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
-    <title>网络虚拟化技术（一）: Linux网络虚拟化</title>
+    <title>网络虚拟化技术（一）: Linux网络虚拟化 - Yume</title>
     
     <meta name="author" content="Zang MingJie">
-
-    <!-- Enable responsive viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
 
-    <!-- Le HTML5 shim, for IE6-8 support of HTML elements -->
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <!-- Le styles -->
-    <link href="/assets/themes/twitter/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
-    <link href="/assets/themes/twitter/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
-
-    <!-- Asciidoc -->
-    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
-    <script type="text/javascript">
-        asciidoc.install();
+    <!-- Apply saved theme before paint to avoid flash -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
     </script>
 
-    <!-- Le fav and touch icons -->
-  <!-- Update these with your own images
-    <link rel="shortcut icon" href="images/favicon.ico">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="images/apple-touch-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="images/apple-touch-icon-114x114.png">
-  -->
+    <!-- MD3 styles & dual light/dark Rouge syntax highlighting -->
+    <link href="/assets/themes/md3/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/assets/themes/md3/css/syntax.css" rel="stylesheet" type="text/css" media="all">
+
+    
 
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
 
+    <!-- canonical URL (primary site) -->
+    <link rel="canonical" href="https://blog.kghost.info/2013/03/01/linux-network-emulator/">
+
     
 
 
-  <script type="text/javascript">
-  var _gaq = _gaq || [];
-  var pluginUrl = '//www.google-analytics.com/plugins/ga/inpage_linkid.js';
-  _gaq.push(['_require', 'inpage_linkid', pluginUrl]);
-  _gaq.push(['_setAccount', 'UA-20570375-1']);
-  _gaq.push(['_trackPageview']);
-
-  (function() {
-    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-  })();
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV2NXRSYWB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZV2NXRSYWB');
 </script>
 
 
@@ -61,458 +51,579 @@
   </head>
 
   <body>
-    <div class="navbar">
-      <div class="navbar-inner">
-        <div class="container-narrow">
-          <a class="brand" href="/">Yume</a>
-          <ul class="nav">
-            
-            
-            
+    <div class="md-shell">
+      <div class="md-drawer-scrim" id="md-drawer-scrim"></div>
 
-
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/archive/">Archive</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/categories/">Categories</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/pages/">Pages</a></li>
-      	
-      
-    
-  
-    
-      
-    
-  
-    
-      
-    
-  
-    
-      
-      	
-      	<li><a href="/tags/">Tags</a></li>
-      	
-      
-    
-  
-
-
-
-          </ul>
+      <!-- MD3 Navigation Drawer: permanent on desktop (>= 840px), modal on mobile -->
+      <aside class="md-drawer" id="md-drawer" aria-label="Post timeline navigation">
+        <div class="md-drawer__header">
+          <a class="md-drawer__brand" href="/">
+            <span class="md-brand-mark">Y</span>
+            <span class="md-drawer__brand-text">Yume</span>
+          </a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
         </div>
-      </div>
-    </div>
 
-    <div class="container-narrow">
+        <nav class="md-drawer__quick-links" aria-label="Quick links">
+          <a class="md-quick-pill" href="/">首页</a>
+          <a class="md-quick-pill" href="/tags/">标签</a>
+        </nav>
 
-      <div class="content">
+        <nav class="md-drawer__timeline" aria-label="Timeline">
+          
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2013</span>
+              <span class="md-timeline-year__count">4</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/05/30/sliding-puzzle/" title="滑块游戏">
+                  <time class="md-timeline-item__date" datetime="2013-05-30T00:00:00+00:00">05-30</time>
+                  <span class="md-timeline-item__title">滑块游戏</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">
+                  <time class="md-timeline-item__date" datetime="2013-04-27T00:00:00+00:00">04-27</time>
+                  <span class="md-timeline-item__title">多线程程序中使用 Fork/Exec</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">
+                  <time class="md-timeline-item__date" datetime="2013-03-27T00:00:00+00:00">03-27</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item is-active" href="/2013/03/01/linux-network-emulator/" title="网络虚拟化技术（一）: Linux网络虚拟化">
+                  <time class="md-timeline-item__date" datetime="2013-03-01T00:00:00+00:00">03-01</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（一）: Linux网络虚拟化</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2012</span>
+              <span class="md-timeline-year__count">6</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/10/16/understand-functional-programming/" title="理解函数语言">
+                  <time class="md-timeline-item__date" datetime="2012-10-16T00:00:00+00:00">10-16</time>
+                  <span class="md-timeline-item__title">理解函数语言</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/08/20/tty-multi-tasking/" title="Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）">
+                  <time class="md-timeline-item__date" datetime="2012-08-20T00:00:00+00:00">08-20</time>
+                  <span class="md-timeline-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">
+                  <time class="md-timeline-item__date" datetime="2012-06-25T00:00:00+00:00">06-25</time>
+                  <span class="md-timeline-item__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">
+                  <time class="md-timeline-item__date" datetime="2012-05-16T00:00:00+00:00">05-16</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-30T00:00:00+00:00">01-30</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-18T00:00:00+00:00">01-18</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（三）: delimited continuation</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2011</span>
+              <span class="md-timeline-year__count">11</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-12-20T00:00:00+00:00">12-20</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（二）: stackful coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/probability-problem/" title="云峰的餐盒饭问题">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">云峰的餐盒饭问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">for loop is EVIL !!</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/11/15/abstract-control-1-stackless-coroutine/" title="高阶流程控制语句（一）： stackless coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-11-15T00:00:00+00:00">11-15</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（一）： stackless coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">
+                  <time class="md-timeline-item__date" datetime="2011-10-31T00:00:00+00:00">10-31</time>
+                  <span class="md-timeline-item__title">Call/CC与Node.js</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">
+                  <time class="md-timeline-item__date" datetime="2011-07-08T00:00:00+00:00">07-08</time>
+                  <span class="md-timeline-item__title">整理背包问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">
+                  <time class="md-timeline-item__date" datetime="2011-03-03T00:00:00+00:00">03-03</time>
+                  <span class="md-timeline-item__title">自己动手修改Android程序 - twicca改造</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">
+                  <time class="md-timeline-item__date" datetime="2011-02-11T00:00:00+00:00">02-11</time>
+                  <span class="md-timeline-item__title">使用fakeroot模拟root权限执行程序</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">
+                  <time class="md-timeline-item__date" datetime="2011-01-05T00:00:00+00:00">01-05</time>
+                  <span class="md-timeline-item__title">用矩阵解概率问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">
+                  <time class="md-timeline-item__date" datetime="2011-01-04T00:00:00+00:00">01-04</time>
+                  <span class="md-timeline-item__title">用scheme实现lambda-calculus</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/03/hello-world/" title="Hello World">
+                  <time class="md-timeline-item__date" datetime="2011-01-03T00:00:00+00:00">01-03</time>
+                  <span class="md-timeline-item__title">Hello World</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+        </nav>
+      </aside>
+
+      <div class="md-main-pane">
+        <!-- Mobile: MD3 Small Top App Bar (< 840px) -->
+        <header class="md-top-app-bar">
+          <button type="button" class="md-icon-btn" id="md-drawer-open" aria-label="Open navigation drawer" title="打开目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <a class="md-top-app-bar__title" href="/">Yume</a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </header>
+
+        <main class="md-container">
+          
+
+<article class="md-article">
+  <header class="md-article-header">
+    <h1 class="md-article-title">网络虚拟化技术（一）: Linux网络虚拟化</h1>
+    
+    <div class="md-article-meta">
+      <span class="md-meta-pill">2013-03-01</span>
+      
         
-
-<div class="page-header">
-  <h1>网络虚拟化技术（一）: Linux网络虚拟化 </h1>
-</div>
-
-<div class="row-fluid post-full">
-  <div class="span12">
-    <div class="date">
-      <span>01 March 2013</span>
+          <a class="md-chip md-chip--sm" href="/tags/#linux-ref">linux</a>
+        
+          <a class="md-chip md-chip--sm" href="/tags/#networking-ref">networking</a>
+        
+          <a class="md-chip md-chip--sm" href="/tags/#cloud networking-ref">cloud networking</a>
+        
+      
     </div>
-    <div class="content">
-      <div id="content" style="color: #484848; font-family: 'Trebuchet MS', Helvetica, sans-serif">
+  </header>
 
-<p>
-</p>
-<a name="preamble"></a>
-<blockquote>
-<p>笔者现在在做云计算的网络设计，涉及到上百台服务器与交换机，在实测前必须进行原型测试，但是我只有一个工作用开发机，本文介绍一种方法，使用这一台机器模拟数十台服务器以及路由器的网络环境。</p>
+  <div class="md-content">
+    <blockquote>
+  <p>笔者现在在做云计算的网络设计，涉及到上百台服务器与交换机，在实测前必须进行原型测试，但是我只有一个工作用开发机，本文介绍一种方法，使用这一台机器模拟数十台服务器以及路由器的网络环境。</p>
 </blockquote>
-<p>Linux的网络虚拟化是LXC项目中的一个子项目，LXC包括文件系统虚拟化，进程空间虚拟化，用户虚拟化，网络虚拟化，等等 <span class="footnote"><br>[ <a href="http://lxc.sourceforge.net/index.php/about/kernel-namespaces/">LXC内核命门空间</a> ]<br></span>，这里使用LXC的网络虚拟化来模拟多个网络环境。</p>
-<h2><a name="_创建虚拟网络环境"></a>创建虚拟网络环境</h2>
+
+<p>Linux的网络虚拟化是LXC项目中的一个子项目，LXC包括文件系统虚拟化，进程空间虚拟化，用户虚拟化，网络虚拟化，等等 <sup id="fnref:1"><a href="#fn:1" class="footnote" rel="footnote" role="doc-noteref">1</a></sup>，这里使用LXC的网络虚拟化来模拟多个网络环境。</p>
+
+<h2 id="创建虚拟网络环境">创建虚拟网络环境</h2>
+
 <p>使用命令</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns add net0</tt></pre></td></tr></table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns add net0
+</code></pre></div></div>
+
 <p>可以创建一个完全隔离的新网络环境，这个环境包括一个独立的网卡空间，路由表，ARP表，ip地址表，iptables，ebtables，等等。总之，与网络有关的组件都是独立的。</p>
-<blockquote>
-<p>ip命令需要root权限的，但是由于本文大量使用ip命令，于是笔者给ip命令添加了capability，使普通用户也能使用ip命令</p>
-</blockquote>
-<p>使用命令</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns list
-net0</tt></pre></td></tr></table>
-<p>可以看到我们刚才创建的网络环境</p>
-<h2><a name="_进入虚拟网络环境"></a>进入虚拟网络环境</h2>
-<p>使用命令</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 `<b><font color="#0000FF">command</font></b>`</tt></pre></td></tr></table>
-<p>我们可以在 net0 虚拟环境中运行任何命令</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 bash
-$ ip ad
-<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
-    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font></tt></pre></td></tr></table>
-<p>这样我们可以在新的网络环境中打开一个shell，可以看到，新的网络环境里面只有一个lo设备，并且这个lo设备与外面的lo设备是不同的，之间不能互相通讯。</p>
-<h2><a name="_连接两个网络环境"></a>连接两个网络环境</h2>
-<p>新的网络环境里面没有任何网络设备，并且也无法和外部通讯，就是一个孤岛，通过下面介绍的这个方法可以把两个网络环境连起来，简单的说，就是在两个网络环境之间拉一根网线</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns add net1</tt></pre></td></tr></table>
-<p>先创建另一个网络环境net1，我们的目标是把net0与net1连起来</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip link add <b><font color="#0000FF">type</font></b> veth
-$ ip ad
-<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
-    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
-<font color="#993399">81</font><font color="#990000">:</font> veth0<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
-    link/ether <font color="#993399">12</font><font color="#990000">:</font><font color="#993399">39</font><font color="#990000">:</font><font color="#993399">09</font><font color="#990000">:</font><font color="#993399">81</font><font color="#990000">:</font>3a<font color="#990000">:</font>dd brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff
-<font color="#993399">82</font><font color="#990000">:</font> veth1<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
-    link/ether <font color="#993399">32</font><font color="#990000">:</font>4f<font color="#990000">:</font>fd<font color="#990000">:</font>cc<font color="#990000">:</font><font color="#993399">79</font><font color="#990000">:</font>1b brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff</tt></pre></td></tr></table>
-<p>这里创建连一对veth虚拟网卡，类似pipe，发给veth0的数据包veth1那边会收到，发给veth1的数据包veth0会收到。就相当于给机器安装了两个网卡，并且之间用网线连接起来了</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip link <b><font color="#0000FF">set</font></b> veth0 netns net0
-$ ip link <b><font color="#0000FF">set</font></b> veth1 netns net1</tt></pre></td></tr></table>
-<p>这两条命令的意思就是把veth0移动到net0环境里面，把veth1移动到net1环境里面，我们看看结果</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip ad
-<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
-    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
-$ ip netns <b><font color="#0000FF">exec</font></b> net0 ip ad
-<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
-    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
-<font color="#993399">81</font><font color="#990000">:</font> veth0<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
-    link/ether <font color="#993399">12</font><font color="#990000">:</font><font color="#993399">39</font><font color="#990000">:</font><font color="#993399">09</font><font color="#990000">:</font><font color="#993399">81</font><font color="#990000">:</font>3a<font color="#990000">:</font>dd brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff
-$ ip netns <b><font color="#0000FF">exec</font></b> net1 ip ad
-<font color="#993399">1</font><font color="#990000">:</font> lo<font color="#990000">:</font> <font color="#990000">&lt;</font>LOOPBACK<font color="#990000">&gt;</font> mtu <font color="#993399">65536</font> qdisc noop state DOWN
-    link/loopback <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font> brd <font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font><font color="#990000">:</font><font color="#993399">00</font>
-<font color="#993399">82</font><font color="#990000">:</font> veth1<font color="#990000">:</font> <font color="#990000">&lt;</font>BROADCAST<font color="#990000">,</font>MULTICAST<font color="#990000">&gt;</font> mtu <font color="#993399">1500</font> qdisc noop state DOWN qlen <font color="#993399">1000</font>
-    link/ether <font color="#993399">32</font><font color="#990000">:</font>4f<font color="#990000">:</font>fd<font color="#990000">:</font>cc<font color="#990000">:</font><font color="#993399">79</font><font color="#990000">:</font>1b brd ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff<font color="#990000">:</font>ff</tt></pre></td></tr></table>
-<p>veth0 veth1已经在我们的环境里面消失了，并且分别出现在net0与net1里面。下面我们简单测试一下net0与net1的联通性</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 ip link <b><font color="#0000FF">set</font></b> veth0 up
-$ ip netns <b><font color="#0000FF">exec</font></b> net0 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.1</font><font color="#990000">/</font><font color="#993399">24</font> dev veth0
-$ ip netns <b><font color="#0000FF">exec</font></b> net1 ip link <b><font color="#0000FF">set</font></b> veth1 up
-$ ip netns <b><font color="#0000FF">exec</font></b> net1 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">/</font><font color="#993399">24</font> dev veth1</tt></pre></td></tr></table>
-<p>分别配置好两个设备，然后用ping测试一下联通性：</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 ping -c <font color="#993399">3</font> <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font>
-PING <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> <font color="#990000">(</font><font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">)</font> <font color="#993399">56</font><font color="#990000">(</font><font color="#993399">84</font><font color="#990000">)</font> bytes of data<font color="#990000">.</font>
-<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">1</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.101</font> ms
-<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">2</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.057</font> ms
-<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">3</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.048</font> ms
 
---- <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> ping statistics ---
-<font color="#993399">3</font> packets transmitted<font color="#990000">,</font> <font color="#993399">3</font> received<font color="#990000">,</font> <font color="#993399">0</font><font color="#990000">%</font> packet loss<font color="#990000">,</font> time 1999ms
-rtt min/avg/max/mdev <font color="#990000">=</font> <font color="#993399">0.048</font><font color="#990000">/</font><font color="#993399">0.068</font><font color="#990000">/</font><font color="#993399">0.101</font><font color="#990000">/</font><font color="#993399">0.025</font> ms</tt></pre></td></tr></table>
-<h2><a name="_一个稍微复杂的网络环境"></a>一个稍微复杂的网络环境</h2>
-<div>
-<img style="border-image: none 0; padding: 0; margin: 0;" alt="2013-02-29-linux-network-emulator__1.png"
-src="data:image/png;base64,
-iVBORw0KGgoAAAANSUhEUgAAAV4AAADECAIAAABYw97cAAASUUlEQVR4Xu3d32tURxsH8JNEUho1
-oGIjwQuj0YIKoflBaQrGQIRSjIT2qhfWv0BKwd5pE/BCKs2FUBBi0ZoK9sIqLSbYWirUKEGLbo2t
-NcbipinBqCFka0xqYt/n3TmdM5kz2Z9z9jzZ/X6u5sw8Z/eceWae3U2M6/wLAODj6B0AACgNAGDk
-lYYXAFDwUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwACl
-AQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAMUBoAwAClAQAM
-UBoAwAClARar27dvt7e3b9myxYnTh1+8GBwc3LVr1/I4agwNDekR86UVn/TZ/ZI+/u7duzdt2kSN
-Gzdu7N27d+PGjaWlpRUVFc3NzefPn9eCyfPnz1taWj766KPUryF1KA2wWG3evJk2J21R48Z49OhR
-ZWVlQ0PDn3F1dXVr16598uSJFialG5/42f2SPv7s7Ozq1as//PBDatfU1HR2dkYikVgsRgVlx44d
-9BRHjx71Hi6OigKVBioQKV5DWlAaYNEzbowDBw5Q5zfffCMOz549S4e0medHedKNl4zP7pf08a9e
-vUo9Fy9elD1SNBqloXXr1qmdX331VVVVFVWcFylfQ1pQGmDRM26M2tpa6qTXZ3Eodld9ff38KE+6
-8ZLx2f2SPv7+/fvpg8b09LTskR4+fEjB9OFC9vzyyy/0FoM+d4jDFK8hLSgNsOgZNwZtM+qUO21q
-aooOy8vL50d50o2XjM/ul/TxX3vttXfeeUceqvbt20fBW7duFYf0MWTDhg2nTp2SASleQ1pQGmDR
-M26M4uJi6pybmxOH9EmeDktKSuZHedKNl4zP7pf48f/666+ioqLPP//cO+E/nZ2d4ilOnz4tet56
-6y3xIwkpxWtIC0qDBatWrRK5AUKzoU9QwMTzap3iVfrZs2fi0P8qrUk3XjI+u1/ix+/q6qLSQAXC
-OyHu8OHDFEZDR44ckZ3Nzc3Pnz9XolK9hrSgNFhAWZGzBzQbExMTsViMVv/MzAy9POrzZZtxY4jP
-9sPDw+LwwYMHTsKfHaQbLxmf3S/x47e1tdXV1XnRcYcOHXLideHYsWNqv3jGhaiR2fASKlt6CCTj
-oDQoaDai0ejo6Ch9JKYCQdVBny/bjFti//79jvIbga+//tpRfiPgPyXdeMk45O9M8PjT09PLli37
-+OOP1fiDBw9SAH0MOX78uNpv5H+67HkJlS09BJJxUBoUNBsDAwP37t0bGRmh6kDvHfT5ss24McbG
-xtasWdPQ0DASR6/JlZWVjx8/FqP+U9KNl4xD/s4Ej//dd99RcH9/vwzu6Ohw4j+J6O7u9h5iYf6n
-y56XUNnSQyAZB6VBQbPR19cXiUSoOtB7B3rjoM+XPWJLqNTRu3fv7ty5c1lca2vr4OCgHPIHv0g/
-3nvW/2hDSuz/LfT4H3zwwerVq9VPXvMf1SMDNIlHM+MlVLb0EEjGQWlQ0Gz09vZSdaD3DvTJYmJi
-Qp8vmK+6uvr999/Xe8PmJVS29BBIBqVB5cR/zXbhwoVr167RG4cE/9YYOPMSKlt6CCSD0qBCacgP
-XkJlSw+BZLIsDeKDot6bUOJTEo8GDaUhP3gJlS09BJLJch9msJMTn5J4NGgoDfnBS6hs6SGQTJb7
-0PpOtv6AaUFpyA9eQmVLD4FkstyHYiefPHmytra2rKxsw4YNX375pTY6PT0tfsVVXFwsO2VMd3c3
-nUXn0iPQ42ijp06dSjB6+fLllpaW5cuXl5eXNzY29vT0yKHMOCgNecFLqGzpIZCMutMyIPbqG2+8
-8eDBg+Hh4TfffJMOf/zxR3X0008/vXnz5uzsrNop2hcvXqQ2nRWNE6fLUXoc+eDk9ddfV0cvXbq0
-ZMmSbdu2DQ0NjY+P796924kXKTGaGQelIS94CZUtPQSSkTstM2KvXrlyRRxSgw6bm5vV0Z9//tk7
-YX5p2L59O7WvXr0qDsXpcpQex4n/GyRx+NNPP6mjVBSofevWLXEo/l+ATZs2icPMOCgNecFLqGzp
-IZCM3GmZEXs1FouJw8nJSSf+94vq6D///OOdML80rFy50n96iqP0KUMcqkpKSsRoZhyUhrzgJVS2
-9BBIxrFaGqjh+EqDF+3r1Da/OH2hUWNpGBsbE4dWOCgNecFLqGzpIZCM3GmZEXs18QcKL9rX2dTU
-5CT7QNHf3y8OtQ8U4sPImTNnxKEVDkpDXvASKlt6CCQjd1pmxF4VP0eUP4b84Ycf1NH5Z8zrFH+3
-l/jHkFQ+6JH9P4bs6+srLS2tqqqi2vH06dM7d+50dXXV19eL0cw4KA15wUuobOkhkIx/66ZF7NUv
-vviipqbm5Zdfpo2q/o5A3ckLdZ44cWL9+vV0Lj0CPY42Kn55KUZp5zvzf5pw/fr1trY2+vxCNaK6
-unrPnj20peVoBhyUhrzgJVS29BBIxr912RoYGKCrffXVV/UBe1Aa8oOXUNnSQyAZ5qXh7bffvnLl
-yt9///3777+LHy5k+S8XEkNpyA9eQmVLD4FkmJeGnp6exsbGsrKy8vLypqamc+fO6RFWoTTkBy+h
-sqWHQDLMS0OOoTTkBy+hsqWHQDIoDSqUhvzgJVS29BBIBqVBhdKQH7yEypYeAsmgNKhQGvKDl1DZ
-0kMgGZQGFUpDfvASKlt6CCSD0qBCacgPXkJlSw+BZPCdl6qlS5eiNOQBlAY7JiYmotHowMBAX19f
-b2/v6ZQ58ddYbrK8KnwPRR5AabAjFouNjo7Si2QkEqFdcSFltAn1LgayvKqcfXsVBAelwY6pqSl6
-5zwyMkL7gV4tr6WMNqHexUCWV5Xj77yEIKA02DEzM0Mvj7QT6HWS3kXfSxltQr2LgSyvKsfflA1B
-QGmwY3Z2lvYAvULSZqBP109SRptQ72Igy6uiGaB5oNmgOVG/5RUWEZSGkDm2v+DYCp5XBbmE0hAy
-npuQ51VBLqE0hIznJuR5VZBLKA0h47kJeV4V5BJKQ8h4bkKeVwW5hNIQMp6bkOdVQS6hNISM5ybk
-eVWQSygNIeO5CXleFeQSSkPIeG5CnlcFuYTSEDKem5DnVUEuoTSEjOcm5HlVkEsoDSHjuQl5XhXk
-EkpDyHhuQp5XBbmE0hAynpuQ51VBLqE0hIznJuR5VZBLKA1hmpubKy4u1nsZoKuia9N7oZCgNIRp
-cnJy+fLlei8DdFV0bXovFBKUhjDdvXt3/fr1ei8DdFV0bXovFBKUhjCdPn26tbVV72WAroquTe+F
-QoLSEKZ33333s88+03sZoKuia9N7oZCgNITm+++/f+WVV8bHx/UBBuiq6NroCvUBKBgoDSG4f//+
-J598smLFip6eHn2MDbo2ukK6TrpafQwKAErDPJFI5L333qusrHSCRI9Pz0LPpT89M5iNQobS4MHr
-ZCgWxXuoAoTS4MKn63Bx/slLYUJpcOFn8qFj+/uawoTS4MJv8kPH9l95FCaUBhf+/V/o2P7b0MKE
-0uDCXw2Eju1flBQmlAYX/tYwdGz/DrUwoTS4HPwPBQwgC3ygNLiwKDlAFvhAaXBhUXKALPCB0uDC
-ouQAWeADpcGFRckBssAHSoMLi5IDZIEPlAYXFiUHyAIfKA0uLEoOkAU+UBpcWJQcIAt8oDS4sCg5
-QBb4QGlwYVFygCzwgdLgwqLkAFngA6XBhUXJAbLAB0qDC4uSA2SBD5QGV+qL8vbt2+3t7Vu2bHHi
-9GHIQurzeePGjb17927cuLG0tLSioqK5ufn8+fN6EGQBpcGV+qLcvHkzlQYqECgN1qU+nzU1NZ2d
-nZFIJBaLDQ4O7tixg849evSoHgeZQmlwpb4oJZQG6zKez2g0SueuW7dOH4BMoTS4MliUKA3WZTyf
-Dx8+pHPpw4U+AJlCaXBlsChRGqzLeD737dtH527dulUfgEyhNLgyWJQoDdZlNp+dnZ0iF/i6AItQ
-GlwZLEqUBusymM/Dhw/TWUVFRUeOHNHHIAsoDa4MFiVKg3XpzuehQ4dEXTh27Jg+BtlBaXAttCgT
-7P8EQ5CZhebTONUHDx6kzuLi4uPHj2tDkD2UBpd/5QnGRSkkGILMLDSf/qnu6OignpKSku7ubrUf
-bEFpcKW+KGWnSguAzCw0k/5Jnjf7CjUGsoHS4MKq4gBZ4AOlwYVFyQGywAdKgwuLkgNkgQ+UBhcW
-JQfIAh8oDS4sSg6QBT5QGlxYlBwgC3ygNLiwKDlAFvhAaXBhUXKALPCB0uDCouQAWeAjhNKwatUq
-B/5Ds6FPEAPIkYpnjoIWQmmguZbPBTQbExMTsVhsampqZmZmdnZWn68wIEcqnjkKmnf7sqWH2IZl
-p6LZiEajo6OjT548ocVHK0+frzAgRyqeOQqad/uypYfYhmWnotkYGBi4d+/eyMgIrTx6XdLnKwzI
-kYpnjoLm3b5s6SG2YdmpaDb6+voikQitPHpdohclfb7CgBypeOYoaN7ty5YeYhuWnYpmo7e3l1Ye
-vS7Ru1b6TKvPVxiQIxXPHAXNu33Z0kNsw7JTOfH/7PTChQvXrl2jFyV6v6rPVxiQIxXPHAXNu33Z
-0kNsw7JT8Vx2yJGKZ46C5t2+bOkhtjFcdk6c1kmLYNeuXcvjqHH//n0twAqey84/G6Hz5+jXX3/t
-6OiQXz6qDtnFM0dB825ftvQQ2wLNYmb8a+vx48eVlZUNDQ0jcXV1dWvXrh0fH1djrOC57BZFjsSX
-j1KB8A/ZxTNHQfNuX7b0ENsCzWJm/GvrwIED1PPtt9+Kw3PnztEhvUapMVbwXHaLIkdSgiEreOYo
-aN7ty5YeYlsQWRSL48yZM9u2bVuxYsXKlStbW1v/+OMPGXD58uWWlhb6aFBeXt7Y2NjT06OdK4nO
-2tpaatP7BXE4PDxMh/X19fIsWxyWy07Og0Viei3mSBvVOi1yWOYoaN7ty5YeYlsQWRSLo6am5ubN
-m5OTk+IbCpqamsTopUuXlixZQityaGiIPhTs3r2bRk+ePKmdLg8JLVDqmZmZEYfPnj2jQ1qyaowV
-PJfdosiRlGDICp45Cpp3+7Klh9gWRBbF4ujv7xeHsViMDl966SVxSAuODm/duiUOxbcqb9q0SRz+
-a1pbxcXFTvyvAMXh3NycE//WAzXGCp7LblHkSEowZIXDMkdB825ftvQQ24LIolgc8kVePIt8orKy
-MnGoUve56JGH//73rmF6eloc4l1D9sQkW8yRlGDICodljoLm3b5s6SG2BZFF/+JQe8SyGxsbUwNU
-/tPFzxr+/PNPcRiNRh38rCE7/klWezLIkZRgyAqHZY6C5t2+bOkhtgWRRf/iUHu2b9/uxH8Apgao
-ioqKtNP379/vKL+hOHv2LB22t7erMVbwXHaLIkeS/5HtcljmKGje7cuWHmJbEFn0Lw61p6+vr7S0
-tKqqij7oPn369M6dO11dXepbgMrKSgr+7bffZM+jR4/WrFnT0NDwV1xdXR3F0JqQAbbwXHaLIkeS
-/5Ht4pmjoHm3L1t6iG1BZNG/OLSe69evt7W1rVq1itZfdXX1nj17KM1y9MSJExUVFdopg4ODO3fu
-XBbX2tpKa0IOWcRz2S2WHIlDlRyyyGGZo6B5ty9beohtAeVvkeK57JAjFc8cBc27fdnSQ2zDslPx
-XHbIkYpnjoLm3b5s6SG2YdmpeC475EjFM0dB825ftvQQ27DsVDyXHXKk4pmjoHm3L1t6iG1Ydiqe
-yw45UvHMUdC825ctPcQ2LDsVz2WHHKl45iho3u3Llh5iG5adiueyQ45UPHMUNO/2ZUsPsQ3LTsVz
-2SFHKp45Cpp3+7Klh9iGZafiueyQIxXPHAXNu33Z0kNsw/cpqpYuXcpw2SFHKp45CloIpYFMTExE
-o9GBgYG+vr7e3t7ThY3ndxwgRyqeOQpUOKUhFouNjo5SAY5EIjTjFwobz29GQo5UPHMUqHBKw9TU
-FL0rGxkZobmmSnytsPH8PkXkSMUzR4EKpzTMzMxQ6aVZphpM79DuFTae38KMHKl45ihQ4ZSG2dlZ
-ml+qvjTR9MntSWGjGaB5oNmgOaGZ0ScrJMiRimeOAhVOaQAA5lAaAMAApQEADFAaAMAApQEADFAa
-AMAApQEADFAaAMAApQEADFAaAMAApQEADFAaAMAApQEADFAaAMAApQEADFAaAMAApQEADFAaAMAA
-pQEADFAaAMAApQEADFAaAMAApQEADFAaAMAApQEADFAaAMDAUBoAACSUBgAwQGkAAIP/AefNyREX
-K04lAAAAAElFTkSuQmCC">
-</div>
+<blockquote>
+  <p>ip命令需要root权限的，但是由于本文大量使用ip命令，于是笔者给ip命令添加了capability，使普通用户也能使用ip命令</p>
+</blockquote>
+
+<p>使用命令</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns list
+net0
+</code></pre></div></div>
+
+<p>可以看到我们刚才创建的网络环境</p>
+
+<h2 id="进入虚拟网络环境">进入虚拟网络环境</h2>
+
+<p>使用命令</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 <span class="sb">`</span><span class="nb">command</span><span class="sb">`</span>
+</code></pre></div></div>
+
+<p>我们可以在 net0 虚拟环境中运行任何命令</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 bash
+<span class="nv">$ </span>ip ad
+1: lo: &lt;LOOPBACK&gt; mtu 65536 qdisc noop state DOWN 
+    <span class="nb">link</span>/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+</code></pre></div></div>
+
+<p>这样我们可以在新的网络环境中打开一个shell，可以看到，新的网络环境里面只有一个lo设备，并且这个lo设备与外面的lo设备是不同的，之间不能互相通讯。</p>
+
+<h2 id="连接两个网络环境">连接两个网络环境</h2>
+
+<p>新的网络环境里面没有任何网络设备，并且也无法和外部通讯，就是一个孤岛，通过下面介绍的这个方法可以把两个网络环境连起来，简单的说，就是在两个网络环境之间拉一根网线</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns add net1
+</code></pre></div></div>
+
+<p>先创建另一个网络环境net1，我们的目标是把net0与net1连起来</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip <span class="nb">link </span>add <span class="nb">type </span>veth
+<span class="nv">$ </span>ip ad
+1: lo: &lt;LOOPBACK&gt; mtu 65536 qdisc noop state DOWN 
+    <span class="nb">link</span>/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+81: veth0: &lt;BROADCAST,MULTICAST&gt; mtu 1500 qdisc noop state DOWN qlen 1000
+    <span class="nb">link</span>/ether 12:39:09:81:3a:dd brd ff:ff:ff:ff:ff:ff
+82: veth1: &lt;BROADCAST,MULTICAST&gt; mtu 1500 qdisc noop state DOWN qlen 1000
+    <span class="nb">link</span>/ether 32:4f:fd:cc:79:1b brd ff:ff:ff:ff:ff:ff
+</code></pre></div></div>
+
+<p>这里创建连一对veth虚拟网卡，类似pipe，发给veth0的数据包veth1那边会收到，发给veth1的数据包veth0会收到。就相当于给机器安装了两个网卡，并且之间用网线连接起来了</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip <span class="nb">link set </span>veth0 netns net0
+<span class="nv">$ </span>ip <span class="nb">link set </span>veth1 netns net1
+</code></pre></div></div>
+
+<p>这两条命令的意思就是把veth0移动到net0环境里面，把veth1移动到net1环境里面，我们看看结果</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip ad
+1: lo: &lt;LOOPBACK&gt; mtu 65536 qdisc noop state DOWN 
+    <span class="nb">link</span>/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+<span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 ip ad
+1: lo: &lt;LOOPBACK&gt; mtu 65536 qdisc noop state DOWN 
+    <span class="nb">link</span>/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+81: veth0: &lt;BROADCAST,MULTICAST&gt; mtu 1500 qdisc noop state DOWN qlen 1000
+    <span class="nb">link</span>/ether 12:39:09:81:3a:dd brd ff:ff:ff:ff:ff:ff
+<span class="nv">$ </span>ip netns <span class="nb">exec </span>net1 ip ad
+1: lo: &lt;LOOPBACK&gt; mtu 65536 qdisc noop state DOWN 
+    <span class="nb">link</span>/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+82: veth1: &lt;BROADCAST,MULTICAST&gt; mtu 1500 qdisc noop state DOWN qlen 1000
+    <span class="nb">link</span>/ether 32:4f:fd:cc:79:1b brd ff:ff:ff:ff:ff:ff
+</code></pre></div></div>
+
+<p>veth0 veth1已经在我们的环境里面消失了，并且分别出现在net0与net1里面。下面我们简单测试一下net0与net1的联通性</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 ip <span class="nb">link set </span>veth0 up
+<span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 ip address add 10.0.1.1/24 dev veth0
+<span class="nv">$ </span>ip netns <span class="nb">exec </span>net1 ip <span class="nb">link set </span>veth1 up
+<span class="nv">$ </span>ip netns <span class="nb">exec </span>net1 ip address add 10.0.1.2/24 dev veth1
+</code></pre></div></div>
+
+<p>分别配置好两个设备，然后用ping测试一下联通性：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 ping <span class="nt">-c</span> 3 10.0.1.2
+PING 10.0.1.2 <span class="o">(</span>10.0.1.2<span class="o">)</span> 56<span class="o">(</span>84<span class="o">)</span> bytes of data.
+64 bytes from 10.0.1.2: <span class="nv">icmp_req</span><span class="o">=</span>1 <span class="nv">ttl</span><span class="o">=</span>64 <span class="nb">time</span><span class="o">=</span>0.101 ms
+64 bytes from 10.0.1.2: <span class="nv">icmp_req</span><span class="o">=</span>2 <span class="nv">ttl</span><span class="o">=</span>64 <span class="nb">time</span><span class="o">=</span>0.057 ms
+64 bytes from 10.0.1.2: <span class="nv">icmp_req</span><span class="o">=</span>3 <span class="nv">ttl</span><span class="o">=</span>64 <span class="nb">time</span><span class="o">=</span>0.048 ms
+
+<span class="nt">---</span> 10.0.1.2 ping statistics <span class="nt">---</span>
+3 packets transmitted, 3 received, 0% packet loss, <span class="nb">time </span>1999ms
+rtt min/avg/max/mdev <span class="o">=</span> 0.048/0.068/0.101/0.025 ms
+</code></pre></div></div>
+
+<h2 id="一个稍微复杂的网络环境">一个稍微复杂的网络环境</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    BR["bridge (10.0.1.0/24)"]
+    NET0["net0"]
+    NET1["net1"]
+    BR --&gt;|".1"| NET0
+    BR --&gt;|".2"| NET1
+</code></pre>
+
 <p>创建虚拟网络环境并且连接网线</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>ip netns add net0
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip netns add net0
 ip netns add net1
 ip netns add bridge
-ip link add <b><font color="#0000FF">type</font></b> veth
-ip link <b><font color="#0000FF">set</font></b> dev veth0 name net0-bridge netns net0
-ip link <b><font color="#0000FF">set</font></b> dev veth1 name bridge-net<font color="#993399">0</font> netns bridge
-ip link add <b><font color="#0000FF">type</font></b> veth
-ip link <b><font color="#0000FF">set</font></b> dev veth0 name net1-bridge netns net1
-ip link <b><font color="#0000FF">set</font></b> dev veth1 name bridge-net<font color="#993399">1</font> netns bridge</tt></pre></td></tr></table>
-<p>在bridge中创建并且设置br设备</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>ip netns <b><font color="#0000FF">exec</font></b> bridge brctl addbr br
-ip netns <b><font color="#0000FF">exec</font></b> bridge ip link <b><font color="#0000FF">set</font></b> dev br up
-ip netns <b><font color="#0000FF">exec</font></b> bridge ip link <b><font color="#0000FF">set</font></b> dev bridge-net<font color="#993399">0</font> up
-ip netns <b><font color="#0000FF">exec</font></b> bridge ip link <b><font color="#0000FF">set</font></b> dev bridge-net<font color="#993399">1</font> up
-ip netns <b><font color="#0000FF">exec</font></b> bridge brctl addif br bridge-net<font color="#993399">0</font>
-ip netns <b><font color="#0000FF">exec</font></b> bridge brctl addif br bridge-net<font color="#993399">1</font></tt></pre></td></tr></table>
-<p>然后配置两个虚拟环境的网卡</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>ip netns <b><font color="#0000FF">exec</font></b> net0 ip link <b><font color="#0000FF">set</font></b> dev net0-bridge up
-ip netns <b><font color="#0000FF">exec</font></b> net0 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.1</font><font color="#990000">/</font><font color="#993399">24</font> dev net0-bridge</tt></pre></td></tr></table>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>ip netns <b><font color="#0000FF">exec</font></b> net1 ip link <b><font color="#0000FF">set</font></b> dev net1-bridge up
-ip netns <b><font color="#0000FF">exec</font></b> net1 ip address add <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">/</font><font color="#993399">24</font> dev net1-bridge</tt></pre></td></tr></table>
-<p>测试</p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="10"><tr><td><!-- Generator: GNU source-highlight
-by Lorenzo Bettini
-http://www.lorenzobettini.it
-http://www.gnu.org/software/src-highlite -->
-<pre><tt>$ ip netns <b><font color="#0000FF">exec</font></b> net0 ping -c <font color="#993399">3</font> <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font>
-PING <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> <font color="#990000">(</font><font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">)</font> <font color="#993399">56</font><font color="#990000">(</font><font color="#993399">84</font><font color="#990000">)</font> bytes of data<font color="#990000">.</font>
-<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">1</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.121</font> ms
-<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">2</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.072</font> ms
-<font color="#993399">64</font> bytes from <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font><font color="#990000">:</font> <font color="#009900">icmp_req</font><font color="#990000">=</font><font color="#993399">3</font> <font color="#009900">ttl</font><font color="#990000">=</font><font color="#993399">64</font> <font color="#009900">time</font><font color="#990000">=</font><font color="#993399">0.069</font> ms
+ip <span class="nb">link </span>add <span class="nb">type </span>veth
+ip <span class="nb">link set </span>dev veth0 name net0-bridge netns net0
+ip <span class="nb">link set </span>dev veth1 name bridge-net0 netns bridge
+ip <span class="nb">link </span>add <span class="nb">type </span>veth
+ip <span class="nb">link set </span>dev veth0 name net1-bridge netns net1
+ip <span class="nb">link set </span>dev veth1 name bridge-net1 netns bridge
+</code></pre></div></div>
 
---- <font color="#993399">10.0</font><font color="#990000">.</font><font color="#993399">1.2</font> ping statistics ---
-<font color="#993399">3</font> packets transmitted<font color="#990000">,</font> <font color="#993399">3</font> received<font color="#990000">,</font> <font color="#993399">0</font><font color="#990000">%</font> packet loss<font color="#990000">,</font> time 1999ms
-rtt min/avg/max/mdev <font color="#990000">=</font> <font color="#993399">0.069</font><font color="#990000">/</font><font color="#993399">0.087</font><font color="#990000">/</font><font color="#993399">0.121</font><font color="#990000">/</font><font color="#993399">0.025</font> ms</tt></pre></td></tr></table>
-<h2><a name="_配置lldpd检查线路链接情况"></a>配置lldpd检查线路链接情况</h2>
-<p>随着虚拟网络环境增加，环境中网卡数量也在不断增加，经常会忘记环境中哪些网卡连接到哪里，通过 lldp <span class="footnote"><br>[ <a href="http://en.wikipedia.org/wiki/Link_Layer_Discovery_Protocol">Link Layer Discovery Protocol</a> ]<br></span> 协议，我们可以清楚看到每个网卡连接到了哪些环境中的哪个网卡。</p>
-<p>github 上有一个 lldp 在 linux 下的开源实现 <span class="footnote"><br>[ <a href="https://github.com/vincentbernat/lldpd">implementation of IEEE 802.1ab (LLDP)</a> ]<br></span>，通过在每个环境中起一个 lldp daemon，我们就可以实时查看每个网卡的连接情况</p>
-<p><b>Bridge 上 lldp 的数据</b></p>
-<table border="0" bgcolor="#e8e8e8" width="100%" cellpadding="4"><tr><td>
-<pre><code>$ lldpcli show neighbors
+<p>在bridge中创建并且设置br设备</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip netns <span class="nb">exec </span>bridge brctl addbr br 
+ip netns <span class="nb">exec </span>bridge ip <span class="nb">link set </span>dev br up
+ip netns <span class="nb">exec </span>bridge ip <span class="nb">link set </span>dev bridge-net0 up
+ip netns <span class="nb">exec </span>bridge ip <span class="nb">link set </span>dev bridge-net1 up
+ip netns <span class="nb">exec </span>bridge brctl addif br bridge-net0
+ip netns <span class="nb">exec </span>bridge brctl addif br bridge-net1
+</code></pre></div></div>
+
+<p>然后配置两个虚拟环境的网卡</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip netns <span class="nb">exec </span>net0 ip <span class="nb">link set </span>dev net0-bridge up
+ip netns <span class="nb">exec </span>net0 ip address add 10.0.1.1/24 dev net0-bridge
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip netns <span class="nb">exec </span>net1 ip <span class="nb">link set </span>dev net1-bridge up
+ip netns <span class="nb">exec </span>net1 ip address add 10.0.1.2/24 dev net1-bridge
+</code></pre></div></div>
+
+<p>测试</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>ip netns <span class="nb">exec </span>net0 ping <span class="nt">-c</span> 3 10.0.1.2
+PING 10.0.1.2 <span class="o">(</span>10.0.1.2<span class="o">)</span> 56<span class="o">(</span>84<span class="o">)</span> bytes of data.
+64 bytes from 10.0.1.2: <span class="nv">icmp_req</span><span class="o">=</span>1 <span class="nv">ttl</span><span class="o">=</span>64 <span class="nb">time</span><span class="o">=</span>0.121 ms
+64 bytes from 10.0.1.2: <span class="nv">icmp_req</span><span class="o">=</span>2 <span class="nv">ttl</span><span class="o">=</span>64 <span class="nb">time</span><span class="o">=</span>0.072 ms
+64 bytes from 10.0.1.2: <span class="nv">icmp_req</span><span class="o">=</span>3 <span class="nv">ttl</span><span class="o">=</span>64 <span class="nb">time</span><span class="o">=</span>0.069 ms
+
+<span class="nt">---</span> 10.0.1.2 ping statistics <span class="nt">---</span>
+3 packets transmitted, 3 received, 0% packet loss, <span class="nb">time </span>1999ms
+rtt min/avg/max/mdev <span class="o">=</span> 0.069/0.087/0.121/0.025 ms
+</code></pre></div></div>
+
+<h2 id="配置lldpd检查线路链接情况">配置lldpd检查线路链接情况</h2>
+
+<p>随着虚拟网络环境增加，环境中网卡数量也在不断增加，经常会忘记环境中哪些网卡连接到哪里，通过 lldp <sup id="fnref:2"><a href="#fn:2" class="footnote" rel="footnote" role="doc-noteref">2</a></sup> 协议，我们可以清楚看到每个网卡连接到了哪些环境中的哪个网卡。</p>
+
+<p>github 上有一个 lldp 在 linux 下的开源实现 <sup id="fnref:3"><a href="#fn:3" class="footnote" rel="footnote" role="doc-noteref">3</a></sup>，通过在每个环境中起一个 lldp daemon，我们就可以实时查看每个网卡的连接情况</p>
+
+<p><strong>Bridge 上 lldp 的数据</strong></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ lldpcli show neighbors
 
 LLDP neighbors:
 
 Interface:    bridge-net0, via: LLDP, RID: 2, Time: 0 day, 00:06:53
-  Chassis:
+  Chassis:     
     ChassisID:    mac 82:be:2a:ec:70:69
     SysName:      localhost
     SysDescr:     net0
     Capability:   Bridge, off
     Capability:   Router, off
     Capability:   Wlan, off
-  Port:
+  Port:        
     PortID:       mac 82:be:2a:ec:70:69
     PortDescr:    net0-bridge
 
 Interface:    bridge-net1, via: LLDP, RID: 1, Time: 0 day, 00:06:53
-  Chassis:
+  Chassis:     
     ChassisID:    mac b2:34:28:b1:be:49
     SysName:      localhost
     SysDescr:     net1
     Capability:   Bridge, off
     Capability:   Router, off
     Capability:   Wlan, off
-  Port:
+  Port:        
     PortID:       mac b2:34:28:b1:be:49
-    PortDescr:    net1-bridge</code></pre>
-</td></tr></table>
+    PortDescr:    net1-bridge
+
+</code></pre></div></div>
+
+<div class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn:1">
+      <p><a href="http://lxc.sourceforge.net/index.php/about/kernel-namespaces/">LXC内核命门空间</a> <a href="#fnref:1" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+    <li id="fn:2">
+      <p><a href="http://en.wikipedia.org/wiki/Link_Layer_Discovery_Protocol">Link Layer Discovery Protocol</a> <a href="#fnref:2" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+    <li id="fn:3">
+      <p><a href="https://github.com/vincentbernat/lldpd">implementation of IEEE 802.1ab (LLDP)</a> <a href="#fnref:3" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+  </ol>
 </div>
-<div id="footnotes"><hr></div>
-
-    </div>
-
-    
-
-  
-    <ul class="tag_box inline">
-      <li><i class="icon-tags"></i></li>
-      
-      
-
-
-  
-     
-    	<li><a href="/tags.html#linux-ref">linux <span>5</span></a></li>
-     
-    	<li><a href="/tags.html#networking-ref">networking <span>2</span></a></li>
-     
-    	<li><a href="/tags.html#cloud networking-ref">cloud networking <span>2</span></a></li>
-    
-  
-
-
-
-    </ul>
-    
-
-    <hr>
-    <div class="pagination">
-      <ul>
-      
-        <li class="prev"><a href="/2012/10/16/understand-functional-programming/" title="理解函数语言">&larr; Previous</a></li>
-      
-        <li><a href="/archive.html">Archive</a></li>
-      
-        <li class="next"><a href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">Next &rarr;</a></li>
-      
-      </ul>
-    </div>
-    <hr>
-    
-
-
-  <div id="disqus_thread"></div>
-<script type="text/javascript">
-    
-    var disqus_shortname = 'kghost'; // required: replace example with your forum shortname
-    
-    /* * * DON'T EDIT BELOW THIS LINE * * */
-    (function() {
-        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
-
-
-
-
 
   </div>
-</div>
+
+  <nav class="md-post-nav" aria-label="Post navigation">
+    
+      <a class="md-nav-card md-nav-card--prev" href="/2012/10/16/understand-functional-programming/">
+        <span class="md-nav-card__eyebrow">&larr; 上一篇</span>
+        <span class="md-nav-card__title">理解函数语言</span>
+      </a>
+    
+
+    
+      <a class="md-nav-card md-nav-card--next" href="/2013/03/27/linux-network-tun/">
+        <span class="md-nav-card__eyebrow">下一篇 &rarr;</span>
+        <span class="md-nav-card__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+      </a>
+    
+  </nav>
+
+  
+
+</article>
 
 
+
+          <footer class="md-footer">
+            <p>&copy; 2026 Zang MingJie &middot; <a href="/atom.xml">Atom</a> &middot; <a href="/rss.xml">RSS</a> &middot; <a href="https://github.com/kghost">GitHub</a></p>
+          </footer>
+        </main>
       </div>
-      <hr>
-      <footer>
-        <p>&copy; 2026 Zang MingJie
-          with help from <a href="http://jekyllbootstrap.com" target="_blank" title="The Definitive Jekyll Blogging Framework">Jekyll Bootstrap</a>
-          and <a href="http://twitter.github.com/bootstrap/" target="_blank">Twitter Bootstrap</a>
-        </p>
-      </footer>
-
     </div>
 
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+        window.__getEffectiveTheme = function () {
+          var attr = root.getAttribute('data-theme');
+          if (attr === 'light' || attr === 'dark') return attr;
+          return mq.matches ? 'dark' : 'light';
+        };
+
+        document.querySelectorAll('.md-theme-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = window.__getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: next } }));
+          });
+        });
+
+        mq.addEventListener('change', function () {
+          if (!root.getAttribute('data-theme')) {
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: window.__getEffectiveTheme() } }));
+          }
+        });
+
+        // Mobile modal drawer toggle
+        var drawer = document.getElementById('md-drawer');
+        var scrim = document.getElementById('md-drawer-scrim');
+        var openBtn = document.getElementById('md-drawer-open');
+        function closeDrawer() {
+          drawer.classList.remove('is-open');
+          scrim.classList.remove('is-open');
+        }
+        if (openBtn && drawer && scrim) {
+          openBtn.addEventListener('click', function () {
+            drawer.classList.add('is-open');
+            scrim.classList.add('is-open');
+          });
+          scrim.addEventListener('click', closeDrawer);
+          drawer.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', closeDrawer);
+          });
+        }
+
+        // Scroll active timeline item into view inside the drawer
+        var active = document.querySelector('.md-timeline-item.is-active');
+        if (active) {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+      })();
+    </script>
+
+    
+    <!-- Mermaid (adapts automatically to light & dark themes) -->
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+      const nodes = [];
+      document.querySelectorAll('div.language-mermaid pre code, pre code.language-mermaid').forEach((code) => {
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.dataset.mermaidSource = code.textContent;
+        div.textContent = code.textContent;
+        const container = code.closest('.highlighter-rouge') || code.parentElement;
+        container.replaceWith(div);
+        nodes.push(div);
+      });
+
+      async function renderMermaid(themeName) {
+        if (nodes.length === 0) return;
+        const isDark = themeName === 'dark';
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          themeVariables: { fontFamily: 'inherit', background: 'transparent' }
+        });
+        for (const el of nodes) {
+          el.removeAttribute('data-processed');
+          el.textContent = el.dataset.mermaidSource;
+        }
+        await mermaid.run({ nodes });
+      }
+
+      await renderMermaid(window.__getEffectiveTheme());
+      window.addEventListener('md-theme-change', (e) => renderMermaid(e.detail.theme));
+    </script>
+    
   </body>
 </html>
 
