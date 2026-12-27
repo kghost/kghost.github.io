@@ -9,7 +9,9 @@ tags:
 > 仅以此文悼念为了使用twicca上twitter与GFW搏斗浪费掉的20多个小时
 
 ## apktool
-## 首先介绍一个软件 link:http://code.google.com/p/android-apktool/[apktool] , 利用它可以反汇编Android的二进制软件包. 利用apktool反汇编Android程序的结果与程序源代码目录结构相同, 唯一区别是包含Java代码的src目录变成了包含Dalvik汇编码的smali目录.
+首先介绍一个软件 [apktool](http://code.google.com/p/android-apktool/) , 利用它可以反汇编Android的二进制软件包. 利用apktool反汇编Android程序的结果与程序源代码目录结构相同, 唯一区别是包含Java代码的src目录变成了包含Dalvik汇编码的smali目录.
+
+```text
 twicca.org/
 |-- AndroidManifest.xml
 |-- apktool.yml
@@ -21,7 +23,9 @@ twicca.org/
 |   |-- values
 |   `-- xml
 `-- smali
-## `-- [dalvik assembler code]
+    `-- [dalvik assembler code]
+```
+
 修改代码后使用apktool可以重新编译修改过的反汇编结果, 生成新的Android程序.
 
 ## Dalvik
@@ -83,7 +87,7 @@ public void HelloWorld(java.lang.String, java.lang.String);
 twicca这个程序会在运行的时候把自己的signature发给服务器验证本身的没有被篡改, 改过程序的signature肯定会变化, 无法通过服务器验证, 不过得到自己signature的程序也是程序写的, 我们把这段改掉, 直接返回正确的signature就可以了. 得到一个程序signature的方法有很多种, 通过调试器在原程序得到signature的地方设置断点, 直接从程序内存中取出来; 或者写一个程序在手机中运行计算原程序的signature. 这里笔者使用的是另外一个黑客研究出来的方法, 可以 [直接在PC上获得程序的signature](http://androidcracking.blogspot.com/2010/12/getting-apk-signature-outside-of.html) . 获取到程序正确的signature后, 要想办法替换到程序中得到修改过的signature.
 
 下面这段代码是twicca获取自己signature的代码
-```java
+```text
     const-string v1, "jp.r246.twicca"
     const/16 v2, 0x40
     invoke-virtual {v0, v1, v2}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
@@ -103,7 +107,7 @@ twicca这个程序会在运行的时候把自己的signature发给服务器验�
     String v0e = v0d.toCharsString();
 ```
 我们只需要把最后的结果改成正确的signature, 而不是从PackageInfo中得到的signature, 所以只需要改最后一句, 直接给v0e赋值就可以了, 修改后就是这样(注意只有最后一句有变化).
-```java
+```text
     const-string v1, "jp.r246.twicca"
     const/16 v2, 0x40
     invoke-virtual {v0, v1, v2}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;

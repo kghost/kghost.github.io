@@ -6,7 +6,7 @@ tags:
 mathjax: true
 ---
 
-> 在云风的blog上看到一个 [有趣的概率问题](http://blog.codingnow.com/2011/12/probability.html) , 用概率学分析一下这个问题</em>
+> 在云风的blog上看到一个 [有趣的概率问题](http://blog.codingnow.com/2011/12/probability.html) , 用概率学分析一下这个问题
 
 ## 问题描述
 有四份盒饭: 三份牛展, 一份是香菇, 我不知道我的盒饭是什么, 也不知道其他员工的盒饭是什么.
@@ -21,7 +21,6 @@ mathjax: true
 
 分析离散概率问题最好的方法是把样本空间罗列出来:
 
-[options="header"]
 | 事件 | 我 | 员工A | 员工B | 员工C |
 | --- | --- | --- | --- | --- |
 | $E_1$ | 香菇 | 牛展 | 牛展 | 牛展 |
@@ -41,18 +40,22 @@ mathjax: true
 
 ## 条件概率
 
-条件概率就是事件A在另外一个事件B已经发生条件下的发生概率。条件概率表示为P(A|B)
-> $P(A|B) = \frac{P(A \cap B)}{P(B)}$
+条件概率就是事件A在另外一个事件B已经发生条件下的发生概率。条件概率表示为 $$P(A \vert B)$$
+
+> $$P(A|B) = \frac{P(A \cap B)}{P(B)}$$
 
 ## 计算结果
 
 有了这些知识, 计算开始那三个问题就非常容易了
 
 * 我的盒饭是牛展的概率是多少
-> $P(I) = \frac{E_{2} \bigcup E_{3} \bigcup E_{4}}{U} = \frac{3}{4}$
+
+> $$P(I) = \frac{E_{2} \bigcup E_{3} \bigcup E_{4}}{U} = \frac{3}{4}$$
 
 * 如果员工A的盒饭是牛展, 请问我的盒饭是牛展的概率是多少
-> $P(I|A) = \frac{( E_{2} \bigcup E_{3} \bigcup E_{4} ) \bigcap ( E_{1} \bigcup E_{3} \bigcup E_{4} )}{E_{1} \bigcup E_{3} \bigcup E_{4}} = \frac{( E_{3} \bigcup E_{4} )}{E_{1} \bigcup E_{3} \bigcup E_{4}} = \frac{2}{3}$
+
+> $$P(I|A) = \frac{( E_{2} \bigcup E_{3} \bigcup E_{4} ) \bigcap ( E_{1} \bigcup E_{3} \bigcup E_{4} )}{E_{1} \bigcup E_{3} \bigcup E_{4}} = \frac{( E_{3} \bigcup E_{4} )}{E_{1} \bigcup E_{3} \bigcup E_{4}} = \frac{2}{3}$$
 
 * 如果员工A, B的盒饭都是牛展, 请问我的盒饭是牛展的概率是多少
-> $P(I|B) = \frac{( E_{2} \bigcup E_{3} \bigcup E_{4} ) \bigcap ( E_{1} \bigcup E_{4} )}{E_{1} \bigcup E_{4}} = \frac{E_{4}}{E_{1} \bigcup E_{4}} = \frac{1}{2}$
+
+> $$P(I|B) = \frac{( E_{2} \bigcup E_{3} \bigcup E_{4} ) \bigcap ( E_{1} \bigcup E_{4} )}{E_{1} \bigcup E_{4}} = \frac{E_{4}}{E_{1} \bigcup E_{4}} = \frac{1}{2}$$
