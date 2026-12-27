@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blog.kghost.info/sitemap.txt
+Sitemap: https://blog.kghost.info/sitemap.xml

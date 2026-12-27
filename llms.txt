@@ -6,7 +6,7 @@
 - Author: Zang MingJie (https://github.com/kghost)
 - Atom Feed: https://blog.kghost.info/atom.xml
 - RSS Feed: https://blog.kghost.info/rss.xml
-- Sitemap: https://blog.kghost.info/sitemap.txt
+- Sitemap: https://blog.kghost.info/sitemap.xml
 
 ## Navigation
 
