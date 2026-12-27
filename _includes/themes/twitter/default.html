@@ -17,12 +17,37 @@
     <!-- Le styles -->
     <link href="{{ ASSET_PATH }}/bootstrap/css/bootstrap.2.2.2.min.css" rel="stylesheet">
     <link href="{{ ASSET_PATH }}/css/style.css?body=1" rel="stylesheet" type="text/css" media="all">
+    <link href="{{ ASSET_PATH }}/css/syntax.css" rel="stylesheet" type="text/css" media="all">
 
-    <!-- Asciidoc -->
-    <script type="text/javascript" src="/assets/asciidoc/asciidoc.js"></script>
-    <script type="text/javascript">
-        asciidoc.install();
+    {% if page.mathjax %}
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        tex2jax: {
+          inlineMath: [ ['$','$'], ['\\(','\\)'] ],
+          displayMath: [ ['$$','$$'], ['\\[','\\]'] ],
+          processEscapes: true
+        }
+      });
     </script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML"></script>
+    {% endif %}
+
+    {% if page.mermaid %}
+    <!-- Mermaid -->
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: false, theme: 'default' });
+      document.querySelectorAll('div.language-mermaid pre code, pre code.language-mermaid').forEach((code) => {
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.textContent = code.textContent;
+        const container = code.closest('.highlighter-rouge') || code.parentElement;
+        container.replaceWith(div);
+      });
+      await mermaid.run();
+    </script>
+    {% endif %}
 
     <!-- Le fav and touch icons -->
   <!-- Update these with your own images
