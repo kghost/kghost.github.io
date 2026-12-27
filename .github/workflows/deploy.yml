@@ -30,7 +30,7 @@ jobs:
 
       - name: Build site
         run: |
-          jekyll build --safe
+          JEKYLL_ENV=production jekyll build --safe
           touch _site/.nojekyll
 
       - name: Deploy to gh-pages

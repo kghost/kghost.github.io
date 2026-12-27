@@ -23,17 +23,42 @@
     <link href="{{ ASSET_PATH }}/css/syntax.css" rel="stylesheet" type="text/css" media="all">
 
     {% if page.mathjax %}
-    <!-- MathJax -->
-    <script type="text/x-mathjax-config">
-      MathJax.Hub.Config({
-        tex2jax: {
-          inlineMath: [ ['$','$'], ['\\(','\\)'] ],
-          displayMath: [ ['$$','$$'], ['\\[','\\]'] ],
+    <!-- MathJax 3 -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
           processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
         }
-      });
+      };
     </script>
-    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML"></script>
+    {% if jekyll.environment == "production" %}
+    <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+    {% else %}
+    <script id="MathJax-script" async src="{{ BASE_PATH }}/assets/vendor/mathjax/tex-svg.js"></script>
+    {% endif %}
+    {% endif %}
+
+    {% if page.jsxgraph %}
+    <!-- JSXGraph -->
+    {% if jekyll.environment == "production" %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.14.4/jsxgraph.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.14.4/jsxgraphcore.js"></script>
+    {% else %}
+    <link rel="stylesheet" href="{{ BASE_PATH }}/assets/vendor/jsxgraph/jsxgraph.css">
+    <script defer src="{{ BASE_PATH }}/assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+    {% endif %}
+    <script>
+      window.__jxgQueue = [];
+      window.registerJXG = function (id, fn) {
+        window.__jxgQueue.push({ id: id, fn: fn });
+        if (window.__jxgInitDone) window.__runJXG({ id: id, fn: fn });
+      };
+    </script>
     {% endif %}
 
     <!-- atom & rss feed -->
@@ -164,6 +189,15 @@
         if (active) {
           active.scrollIntoView({ block: 'nearest' });
         }
+
+        // Wrap content tables so wide tables scroll horizontally on narrow screens
+        document.querySelectorAll('.md-content table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
       })();
     </script>
 
@@ -200,6 +234,60 @@
 
       await renderMermaid(window.__getEffectiveTheme());
       window.addEventListener('md-theme-change', (e) => renderMermaid(e.detail.theme));
+    </script>
+    {% endif %}
+
+    {% if page.jsxgraph %}
+    <script>
+      (function () {
+        var boards = {};
+        function getJXGTheme(themeName) {
+          var isDark = themeName === 'dark';
+          return {
+            isDark: isDark,
+            text: isDark ? '#e6e1e5' : '#1c1b1f',
+            muted: isDark ? '#a8a2b2' : '#5f5b66',
+            grid: isDark ? '#3a3742' : '#dedae6',
+            axis: isDark ? '#8e8899' : '#6e6a77',
+            primary: isDark ? '#d0bcff' : '#6750a4',
+            secondary: isDark ? '#f2b8b5' : '#b3261e',
+            tertiary: isDark ? '#7dd3fc' : '#0284c7',
+            accent: isDark ? '#86efac' : '#15803d'
+          };
+        }
+
+        function renderAllJXG(themeName) {
+          if (typeof window.JXG === 'undefined') return;
+          var theme = getJXGTheme(themeName || window.__getEffectiveTheme());
+          window.JXG.Options.text.strokeColor = theme.text;
+          window.JXG.Options.text.highlightStrokeColor = theme.text;
+          window.JXG.Options.label.strokeColor = theme.text;
+          window.JXG.Options.label.highlightStrokeColor = theme.text;
+          if (window.JXG.Options.slider && window.JXG.Options.slider.label) {
+            window.JXG.Options.slider.label.strokeColor = theme.text;
+            window.JXG.Options.slider.label.highlightStrokeColor = theme.text;
+          }
+          window.__runJXG = function (item) {
+            try {
+              if (boards[item.id]) {
+                window.JXG.JSXGraph.freeBoard(boards[item.id]);
+              }
+              boards[item.id] = item.fn(window.JXG, item.id, theme);
+            } catch (e) {
+              console.error(e);
+            }
+          };
+          window.__jxgInitDone = true;
+          (window.__jxgQueue || []).forEach(window.__runJXG);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+          renderAllJXG(window.__getEffectiveTheme());
+        });
+        window.addEventListener('md-theme-change', function (e) {
+          renderAllJXG(e.detail.theme);
+        });
+      })();
     </script>
     {% endif %}
   </body>

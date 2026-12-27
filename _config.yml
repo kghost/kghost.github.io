@@ -2,7 +2,7 @@
 # For more see: http://jekyllrb.com/docs/permalinks/
 permalink: pretty
 
-exclude: [".rvmrc", ".rbenv-version", "README.md", "Rakefile", "changelog.md", "History.markdown"]
+exclude: [".rvmrc", ".rbenv-version", "README.md", "Rakefile", "changelog.md", "History.markdown", "node_modules", "package.json", "package-lock.json"]
 markdown: kramdown
 highlighter: rouge
 kramdown:
