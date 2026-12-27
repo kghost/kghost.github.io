@@ -1,0 +1,900 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>光学扩展量：聚光温度上限与辛几何守恒 - Yume</title>
+    
+    <meta name="author" content="Zang MingJie">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+
+    <!-- Apply saved theme before paint to avoid flash -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
+    </script>
+
+    <!-- MD3 styles & dual light/dark Rouge syntax highlighting -->
+    <link href="/assets/themes/md3/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/assets/themes/md3/css/syntax.css" rel="stylesheet" type="text/css" media="all">
+
+    
+    <!-- MathJax 3 -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+    
+    <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+    
+    
+
+    
+    <!-- JSXGraph -->
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.14.4/jsxgraph.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.14.4/jsxgraphcore.js"></script>
+    
+    <script>
+      window.__jxgQueue = [];
+      window.registerJXG = function (id, fn) {
+        window.__jxgQueue.push({ id: id, fn: fn });
+        if (window.__jxgInitDone) window.__runJXG({ id: id, fn: fn });
+      };
+    </script>
+    
+
+    <!-- atom & rss feed -->
+    <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
+    <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
+
+    <!-- canonical URL (primary site) -->
+    <link rel="canonical" href="https://blog.kghost.info/2026/12/27/etendue-conservation/">
+
+    
+
+
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV2NXRSYWB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZV2NXRSYWB');
+</script>
+
+
+
+
+  </head>
+
+  <body>
+    <div class="md-shell">
+      <div class="md-drawer-scrim" id="md-drawer-scrim"></div>
+
+      <!-- MD3 Navigation Drawer: permanent on desktop (>= 840px), modal on mobile -->
+      <aside class="md-drawer" id="md-drawer" aria-label="Post timeline navigation">
+        <div class="md-drawer__header">
+          <a class="md-drawer__brand" href="/">
+            <span class="md-brand-mark">Y</span>
+            <span class="md-drawer__brand-text">Yume</span>
+          </a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </div>
+
+        <nav class="md-drawer__quick-links" aria-label="Quick links">
+          <a class="md-quick-pill" href="/">首页</a>
+          <a class="md-quick-pill" href="/tags/">标签</a>
+        </nav>
+
+        <nav class="md-drawer__timeline" aria-label="Timeline">
+          
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2026</span>
+              <span class="md-timeline-year__count">1</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item is-active" href="/2026/12/27/etendue-conservation/" title="光学扩展量：聚光温度上限与辛几何守恒">
+                  <time class="md-timeline-item__date" datetime="2026-12-27T00:00:00+00:00">12-27</time>
+                  <span class="md-timeline-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2013</span>
+              <span class="md-timeline-year__count">4</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/05/30/sliding-puzzle/" title="滑块游戏">
+                  <time class="md-timeline-item__date" datetime="2013-05-30T00:00:00+00:00">05-30</time>
+                  <span class="md-timeline-item__title">滑块游戏</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/04/27/fork-multi-thread/" title="多线程程序中使用 Fork/Exec">
+                  <time class="md-timeline-item__date" datetime="2013-04-27T00:00:00+00:00">04-27</time>
+                  <span class="md-timeline-item__title">多线程程序中使用 Fork/Exec</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/27/linux-network-tun/" title="网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP">
+                  <time class="md-timeline-item__date" datetime="2013-03-27T00:00:00+00:00">03-27</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2013/03/01/linux-network-emulator/" title="网络虚拟化技术（一）: Linux网络虚拟化">
+                  <time class="md-timeline-item__date" datetime="2013-03-01T00:00:00+00:00">03-01</time>
+                  <span class="md-timeline-item__title">网络虚拟化技术（一）: Linux网络虚拟化</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2012</span>
+              <span class="md-timeline-year__count">6</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/10/16/understand-functional-programming/" title="理解函数语言">
+                  <time class="md-timeline-item__date" datetime="2012-10-16T00:00:00+00:00">10-16</time>
+                  <span class="md-timeline-item__title">理解函数语言</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/08/20/tty-multi-tasking/" title="Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）">
+                  <time class="md-timeline-item__date" datetime="2012-08-20T00:00:00+00:00">08-20</time>
+                  <span class="md-timeline-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/06/25/raspberry-pi-review/" title="RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告">
+                  <time class="md-timeline-item__date" datetime="2012-06-25T00:00:00+00:00">06-25</time>
+                  <span class="md-timeline-item__title">RaspBerry Pi 七宗罪，Pi 极为不靠谱的测评报告</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/05/16/abstract-control-5-delimited-continuation-raii/" title="高阶流程控制语句（五）: 用 delimited continuation 实现 RAII">
+                  <time class="md-timeline-item__date" datetime="2012-05-16T00:00:00+00:00">05-16</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（五）: 用 delimited continuation 实现 RAII</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/30/abstract-control-4-delimited-continuation-application/" title="高阶流程控制语句（四）: 实战 delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-30T00:00:00+00:00">01-30</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（四）: 实战 delimited continuation</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2012/01/18/abstract-control-3-delimited-continuation/" title="高阶流程控制语句（三）: delimited continuation">
+                  <time class="md-timeline-item__date" datetime="2012-01-18T00:00:00+00:00">01-18</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（三）: delimited continuation</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2011</span>
+              <span class="md-timeline-year__count">11</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/20/abstract-control-2-stackful-coroutine/" title="高阶流程控制语句（二）: stackful coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-12-20T00:00:00+00:00">12-20</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（二）: stackful coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/probability-problem/" title="云峰的餐盒饭问题">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">云峰的餐盒饭问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/12/12/for-loop-is-evil/" title="for loop is EVIL !!">
+                  <time class="md-timeline-item__date" datetime="2011-12-12T00:00:00+00:00">12-12</time>
+                  <span class="md-timeline-item__title">for loop is EVIL !!</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/11/15/abstract-control-1-stackless-coroutine/" title="高阶流程控制语句（一）： stackless coroutine">
+                  <time class="md-timeline-item__date" datetime="2011-11-15T00:00:00+00:00">11-15</time>
+                  <span class="md-timeline-item__title">高阶流程控制语句（一）： stackless coroutine</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/10/31/callcc-and-node-js/" title="Call/CC与Node.js">
+                  <time class="md-timeline-item__date" datetime="2011-10-31T00:00:00+00:00">10-31</time>
+                  <span class="md-timeline-item__title">Call/CC与Node.js</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/07/08/%E6%95%B4%E7%90%86%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/" title="整理背包问题">
+                  <time class="md-timeline-item__date" datetime="2011-07-08T00:00:00+00:00">07-08</time>
+                  <span class="md-timeline-item__title">整理背包问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/03/03/%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E4%BF%AE%E6%94%B9android%E7%A8%8B%E5%BA%8F-twicca%E6%94%B9%E9%80%A0/" title="自己动手修改Android程序 - twicca改造">
+                  <time class="md-timeline-item__date" datetime="2011-03-03T00:00:00+00:00">03-03</time>
+                  <span class="md-timeline-item__title">自己动手修改Android程序 - twicca改造</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/02/11/%E4%BD%BF%E7%94%A8fakeroot%E6%A8%A1%E6%8B%9Froot%E6%9D%83%E9%99%90%E6%89%A7%E8%A1%8C%E7%A8%8B%E5%BA%8F/" title="使用fakeroot模拟root权限执行程序">
+                  <time class="md-timeline-item__date" datetime="2011-02-11T00:00:00+00:00">02-11</time>
+                  <span class="md-timeline-item__title">使用fakeroot模拟root权限执行程序</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/05/%E7%94%A8%E7%9F%A9%E9%98%B5%E8%A7%A3%E6%A6%82%E7%8E%87%E9%97%AE%E9%A2%98/" title="用矩阵解概率问题">
+                  <time class="md-timeline-item__date" datetime="2011-01-05T00:00:00+00:00">01-05</time>
+                  <span class="md-timeline-item__title">用矩阵解概率问题</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/04/%E7%94%A8scheme%E5%AE%9E%E7%8E%B0lambda-calculus/" title="用scheme实现lambda-calculus">
+                  <time class="md-timeline-item__date" datetime="2011-01-04T00:00:00+00:00">01-04</time>
+                  <span class="md-timeline-item__title">用scheme实现lambda-calculus</span>
+                </a>
+              </li>
+              
+              <li>
+                <a class="md-timeline-item" href="/2011/01/03/hello-world/" title="Hello World">
+                  <time class="md-timeline-item__date" datetime="2011-01-03T00:00:00+00:00">01-03</time>
+                  <span class="md-timeline-item__title">Hello World</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
+          
+        </nav>
+      </aside>
+
+      <div class="md-main-pane">
+        <!-- Mobile: MD3 Small Top App Bar (< 840px) -->
+        <header class="md-top-app-bar">
+          <button type="button" class="md-icon-btn" id="md-drawer-open" aria-label="Open navigation drawer" title="打开目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <a class="md-top-app-bar__title" href="/">Yume</a>
+          <button type="button" class="md-icon-btn md-theme-toggle" aria-label="Toggle color theme" title="切换亮暗配色">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.41L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.73a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42a1 1 0 0 1 0-1.41zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 18.36l1.42-1.41a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.42-1.42zm12.73-12.72 1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41a1 1 0 1 1-1.41-1.41z"/></svg>
+          </button>
+        </header>
+
+        <main class="md-container">
+          
+
+<article class="md-article">
+  <header class="md-article-header">
+    <h1 class="md-article-title">光学扩展量：聚光温度上限与辛几何守恒</h1>
+    
+    <div class="md-article-meta">
+      <span class="md-meta-pill">2026-12-27</span>
+      
+        
+          <a class="md-chip md-chip--sm" href="/tags/#physics-ref">physics</a>
+        
+          <a class="md-chip md-chip--sm" href="/tags/#math-ref">math</a>
+        
+      
+    </div>
+  </header>
+
+  <div class="md-content">
+    <p>用放大镜或凹面镜汇聚太阳光，焦点处的最高温度约为 5,500 °C（太阳表面的有效温度，约 5,778 K）。即便用理想的镜面阵列把照射到整个地球的阳光全部汇聚到同一区域，只要不借助外部能源，最高温度仍然不会超过 5,500 °C。</p>
+
+<p>决定这一上限的物理规律是<strong>光学扩展量（Étendue）守恒</strong>。</p>
+
+<hr />
+
+<h2 id="5500-c-的温度上限">5,500 °C 的温度上限</h2>
+
+<p>决定物体温度的是能量密度（瓦特/平方米），而不是总功率（瓦特）。镜子可以增大收集到的总功率，但包围目标的空间立体角最大只有 \(4\pi\)（用单位球面上的立体角 2-形式 \(d\Omega = \sin\theta \, d\theta \wedge d\phi\) 表示，即 \(\oint_{S^2} d\Omega = 4\pi\)）。当所有方向都被太阳的像填满时，从目标位置向外看，各个方向都是 5,500 °C 的太阳表面，这与将物体直接置于太阳表面等效。继续增大镜面面积只会扩大高温区域的面积，不会提高局部温度。</p>
+
+<hr />
+
+<h2 id="几何光学视角面积与立体角的守恒">几何光学视角：面积与立体角的守恒</h2>
+
+<p>透镜或反射镜无法在不增大发散角的前提下压缩真实光束的截面积。</p>
+
+<p>太阳从地球上看不是一个点，而是一个张角约 \(0.53^\circ\) 的圆盘（半角 \(\theta \approx 0.0046\text{ rad}\)），太阳光本身带有微小的发散角。用透镜组将光束截面积压缩为原来的 \(\frac{1}{2}\) 时，光束直径缩为原来的 \(\frac{1}{\sqrt{2}}\)。根据几何光学的<strong>拉格朗日不变量</strong>（\(D \cdot \theta = \text{const}\)），发散角会增大为原来的 \(\sqrt{2}\) 倍。立体角 \(\Omega\) 正比于 \(\theta^2\)，因此会放大为原来的 2 倍。</p>
+
+<p>截面积减半、立体角翻倍，两者的乘积保持不变：</p>
+
+\[A_{\text{出}} \cdot \Omega_{\text{出}} = \left(\frac{1}{2}A\right)(2\Omega) = A_{\text{入}} \cdot \Omega_{\text{入}}\]
+
+<p>在微分形式下，截面积 2-形式 \(dA = dx \wedge dy\) 与立体角 2-形式 \(d\Omega = \sin\theta \, d\theta \wedge d\phi\) 的外积构成四维体积元 \(dA \wedge d\Omega\)，上述关系即为其积分守恒。光束变细的同时，发散角也随之变大。</p>
+
+<div class="md-plot-card">
+  <div id="jxg-beam-compressor" class="md-plot jxgbox"></div>
+  <div class="md-plot__caption">图 1：透镜缩束光路——截面积 A 由光束直径 D 决定，发散半角 θ 是边缘光线与光轴的夹角。拖动滑块减小缩束比 k，光束变细的同时发散角必然变大</div>
+</div>
+<script>
+registerJXG('jxg-beam-compressor', function (JXG, id, t) {
+  var board = JXG.JSXGraph.initBoard(id, {
+    boundingbox: [-5.4, 3.0, 5.4, -3.1],
+    axis: false,
+    showCopyright: false,
+    showNavigation: false,
+    keepAspectRatio: false,
+    pan: { enabled: false },
+    zoom: { enabled: false }
+  });
+  var k = board.create('slider', [[1.1, -2.65], [3.2, -2.65], [0.35, 0.5, 1.0]], {
+    name: '缩束比 k', snapWidth: 0.05,
+    baseline: { strokeColor: t.axis, fixed: true, highlight: false },
+    highline: { strokeColor: t.primary, fixed: true, highlight: false },
+    strokeColor: t.primary, fillColor: t.primary,
+    label: { strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true }
+  });
+  var xL = -4.9, x1 = -2.1, x2 = 1.1, xR = 4.9, L = x2 - x1;
+  var R1 = 1.45, tan1 = 0.16;
+  var xf = function () { return x1 + L / (1 + k.Value()); };
+  var R2 = function () { return k.Value() * R1; };
+  var tan2 = function () { return tan1 / k.Value(); };
+  var xCross = function () { return x2 + k.Value() * L; };
+  // Optical axis
+  board.create('segment', [[xL, 0], [xR, 0]], { strokeColor: t.axis, strokeWidth: 1, dash: 2, fixed: true, highlight: false });
+  // Shaded beam envelopes (showing cross-section A_in and A_out)
+  board.create('polygon', [[xL, R1], [x1, R1], [x1, -R1], [xL, -R1]], {
+    fillColor: t.primary, fillOpacity: 0.12,
+    borders: { strokeColor: t.primary, strokeWidth: 1.8 },
+    vertices: { visible: false }, highlight: false, fixed: true
+  });
+  board.create('polygon', [
+    [x1, R1], [xf, 0], [x1, -R1]
+  ], {
+    fillColor: t.primary, fillOpacity: 0.07,
+    borders: { strokeColor: t.primary, strokeWidth: 1.2, dash: 1 },
+    vertices: { visible: false }, highlight: false
+  });
+  board.create('polygon', [
+    [xf, 0], [x2, function () { return R2(); }], [x2, function () { return -R2(); }]
+  ], {
+    fillColor: t.tertiary, fillOpacity: 0.08,
+    borders: { strokeColor: t.tertiary, strokeWidth: 1.2, dash: 1 },
+    vertices: { visible: false }, highlight: false
+  });
+  board.create('polygon', [
+    [x2, function () { return R2(); }],
+    [xR, function () { return R2(); }],
+    [xR, function () { return -R2(); }],
+    [x2, function () { return -R2(); }]
+  ], {
+    fillColor: t.tertiary, fillOpacity: 0.14,
+    borders: { strokeColor: t.tertiary, strokeWidth: 1.8 },
+    vertices: { visible: false }, highlight: false
+  });
+  // Lenses
+  board.create('segment', [[x1, -1.85], [x1, 1.85]], { strokeColor: t.text, strokeWidth: 2.4, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
+  board.create('segment', [[x2, -1.55], [x2, 1.55]], { strokeColor: t.text, strokeWidth: 2.4, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
+  board.create('text', [x1 - 0.35, -2.18, '透镜 1'], { fontSize: 12, strokeColor: t.muted, fixed: true });
+  board.create('text', [x2 - 0.35, -1.92, '透镜 2'], { fontSize: 12, strokeColor: t.muted, fixed: true });
+  // Divergence rays (+theta and -theta chief rays through center of Lens 1)
+  var yIn = (x1 - xL) * tan1;
+  var yAt2 = L * tan1;
+  var yOut = function () { return yAt2 - (xR - x2) * tan2(); };
+  board.create('segment', [[xL, -yIn], [x1, 0]], { strokeColor: t.secondary, strokeWidth: 1.8, fixed: true, highlight: false });
+  board.create('segment', [[xL, yIn], [x1, 0]], { strokeColor: t.secondary, strokeWidth: 1.8, fixed: true, highlight: false });
+  board.create('segment', [[x1, 0], [x2, yAt2]], { strokeColor: t.secondary, strokeWidth: 1.4, dash: 2, fixed: true, highlight: false });
+  board.create('segment', [[x1, 0], [x2, -yAt2]], { strokeColor: t.secondary, strokeWidth: 1.4, dash: 2, fixed: true, highlight: false });
+  board.create('segment', [[x2, yAt2], [xR, yOut]], { strokeColor: t.secondary, strokeWidth: 1.8, highlight: false });
+  board.create('segment', [[x2, -yAt2], [xR, function () { return -yOut(); }]], { strokeColor: t.secondary, strokeWidth: 1.8, highlight: false });
+  // Angle arcs for theta_in and theta_out
+  var arcR1 = 1.15;
+  board.create('curve', [
+    function (u) { return x1 - arcR1 * Math.cos(u); },
+    function (u) { return arcR1 * Math.sin(u); },
+    0, Math.atan(tan1)
+  ], { strokeColor: t.secondary, strokeWidth: 2, highlight: false });
+  board.create('text', [x1 - 1.65, 0.25, 'θ入'], { fontSize: 13, strokeColor: t.secondary, cssStyle: 'font-weight:700', fixed: true });
+  var arcR2 = 0.85;
+  board.create('curve', [
+    function (u) { return xCross() + arcR2 * Math.cos(u); },
+    function (u) { return arcR2 * Math.sin(u); },
+    0, function () { return Math.atan(tan2()); }
+  ], { strokeColor: t.secondary, strokeWidth: 2, highlight: false });
+  board.create('text', [function () { return xCross() + 0.92; }, 0.35, 'θ出'], { fontSize: 13, strokeColor: t.secondary, cssStyle: 'font-weight:700' });
+  // Diameter / Area annotations
+  board.create('segment', [[-4.35, -R1], [-4.35, R1]], { strokeColor: t.primary, strokeWidth: 1.5, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
+  board.create('text', [-5.25, 0.85, '截面积 A入'], { fontSize: 12, strokeColor: t.primary, cssStyle: 'font-weight:600', fixed: true });
+  board.create('segment', [[4.55, function () { return -R2(); }], [4.55, function () { return R2(); }]], { strokeColor: t.tertiary, strokeWidth: 1.5, firstArrow: true, lastArrow: true, highlight: false });
+  board.create('text', [3.75, function () { return R2() + 0.28; }, '截面积 A出'], { fontSize: 12, strokeColor: t.tertiary, cssStyle: 'font-weight:600' });
+  // Live formula readout (top-left)
+  board.create('text', [-5.1, 2.55, function () {
+    var kv = k.Value();
+    return 'A出/A入 = ' + (kv * kv).toFixed(2) + '   Ω出/Ω入 = ' + (1 / (kv * kv)).toFixed(2) + '   A·Ω = 1.00';
+  }], { fontSize: 13, strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true });
+  return board;
+});
+</script>
+
+<p>不断压缩光束面积，发散角会不断增大，直到填满整个半球方向（投影立体角为 \(\pi\)）为止。由太阳张角算出的初始立体角约为 \(\Omega_\odot \approx 6.8 \times 10^{-5}\text{ sr}\)，对应的理论最大聚光比为：</p>
+
+\[\frac{A_{\text{入}}}{A_{\text{出}}} = \frac{\pi}{\Omega_\odot} \approx 46{,}000\]
+
+<p>地球轨道上的太阳常数约为 \(1360\text{ W/m}^2\)，乘以最大聚光比后，恰好等于太阳表面的辐射通量密度：</p>
+
+\[1360 \times 46{,}000 \approx 6.26 \times 10^7\text{ W/m}^2 = \sigma (5778\text{ K})^4\]
+
+<p>如果光束在数学上严格平行（发散角为 0），其立体角测度 \(\Omega = 0\)，辐射亮度退化为狄拉克 \(\delta\) 函数，压缩截面积时乘积仍为 0，不违背上述关系。但在现实中，截面直径为 \(D\) 的光束受衍射限制，必然存在最小发散角 \(\theta \approx \lambda / D\)，因此不存在发散角严格为 0 的光束。</p>
+
+<hr />
+
+<h2 id="光学扩展量与辐射亮度">光学扩展量与辐射亮度</h2>
+
+<p>在折射率为 \(n\) 的一般介质中，<strong>光学扩展量（Étendue）</strong>定义为截面面积 2-形式 \(dA\) 与方向立体角 2-形式 \(d\Omega\) 构成的 4-形式积分：</p>
+
+\[G = \int_{\mathcal{D}} n^2 \cos\theta \, dA \wedge d\Omega\]
+
+<p>其中 \(dA = dx \wedge dy\) 是光束截面元，\(d\Omega = \sin\theta \, d\theta \wedge d\phi\) 是方向立体角元，\(\theta\) 是光线与截面法线的夹角（\(\cos\theta\) 是投影因子）。</p>
+
+<p>在无损耗的被动光学系统中，光学扩展量不会减小，即 \(G_{\text{出}} \ge G_{\text{入}}\)。由此可以导出<strong>辐射亮度</strong> \(L = d\Phi / dG\)（单位面积、单位立体角内的光功率）满足：</p>
+
+\[\frac{L_{\text{出}}}{n_{\text{出}}^2} \le \frac{L_{\text{入}}}{n_{\text{入}}^2}\]
+
+<p>在空气或真空（\(n \approx 1\)）中，焦点处的辐射亮度 \(L\) 不会超过太阳表面的辐射亮度 \(L_\odot\)。对包围目标的闭合曲面 \(S\) 求总入射辐射功率：</p>
+
+\[\Phi = \oint_S \int_{2\pi} L \cos\theta \, d\Omega \wedge dA\]
+
+<p>结合半球投影积分上限 \(\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi\)，单位面积接收功率的上限为：</p>
+
+\[\frac{\Phi}{A} \le \pi L_\odot = \sigma T_\odot^4\]
+
+<div class="md-plot-card">
+  <div id="jxg-etendue-3d" class="md-plot md-plot--3d jxgbox"></div>
+  <div class="md-plot__caption">图 2：光学扩展量各物理量的 3D 几何定义——底面微元 dA、法线夹角 θ、以及光锥在单位球面上截出的立体角 dΩ（可拖动滑块改变倾角 θ，也可拖拽旋转视角）</div>
+</div>
+<script>
+registerJXG('jxg-etendue-3d', function (JXG, id, t) {
+  var board = JXG.JSXGraph.initBoard(id, {
+    boundingbox: [-4.4, 4.1, 4.4, -4.1],
+    axis: false,
+    showCopyright: false,
+    showNavigation: false,
+    keepAspectRatio: true,
+    pan: { enabled: false },
+    zoom: { enabled: false }
+  });
+  var thDeg = board.create('slider', [[0.2, -3.55], [2.2, -3.55], [0, 38, 72]], {
+    name: '倾角 θ (°)', snapWidth: 1, precision: 0,
+    baseline: { strokeColor: t.axis, fixed: true, highlight: false },
+    highline: { strokeColor: t.secondary, fixed: true, highlight: false },
+    strokeColor: t.secondary, fillColor: t.secondary,
+    label: { strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true }
+  });
+  var th = function () { return thDeg.Value() * Math.PI / 180; };
+  board.create('text', [-4.1, 3.55, function () {
+    return '有效投影 dA·cos θ = ' + Math.cos(th()).toFixed(2) + ' dA';
+  }], { fontSize: 13, strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true, highlight: false });
+  var view = board.create('view3d', [
+    [-2.5, -2.2], [5.0, 5.0],
+    [[-1.2, 1.2], [-1.2, 1.2], [0, 1.35]]
+  ], {
+    projection: 'parallel',
+    az: { pointer: { enabled: true }, slider: { visible: false } },
+    el: { pointer: { enabled: true }, slider: { visible: false } },
+    xPlaneRear: { visible: false },
+    yPlaneRear: { visible: false },
+    zPlaneRear: { fillColor: t.grid, fillOpacity: 0.2, fixed: true, highlight: false },
+    xAxis: { strokeColor: t.axis, name: '', withLabel: false, fixed: true, highlight: false },
+    yAxis: { strokeColor: t.axis, name: '', withLabel: false, fixed: true, highlight: false },
+    zAxis: { strokeColor: t.axis, name: '', withLabel: false, fixed: true, highlight: false }
+  });
+  // Unit hemisphere wireframe
+  view.create('parametricsurface3d', [
+    function (u, v) { return Math.sin(u) * Math.cos(v); },
+    function (u, v) { return Math.sin(u) * Math.sin(v); },
+    function (u, v) { return Math.cos(u); },
+    [0, Math.PI / 2],
+    [0, 2 * Math.PI]
+  ], {
+    stepsU: 8, stepsV: 18,
+    strokeColor: t.muted, strokeWidth: 1.15, strokeOpacity: 0.8,
+    fillColor: t.primary, fillOpacity: 0.14,
+    fixed: true, highlight: false
+  });
+  // Surface element dA on z=0 plane
+  var s = 0.24;
+  view.create('polygon3d', [[-s, -s, 0], [s, -s, 0], [s, s, 0], [-s, s, 0]], {
+    fillColor: t.primary, fillOpacity: 0.35,
+    strokeColor: t.primary, strokeWidth: 2,
+    vertices: { visible: false },
+    fixed: true, highlight: false
+  });
+  view.create('point3d', [0.36, -0.36, 0], {
+    name: 'dA', size: 0, fixed: true, highlight: false,
+    label: { offset: [4, -4], strokeColor: t.primary, cssStyle: 'font-weight:700;font-size:13px', fixed: true }
+  });
+  // Surface normal vector n
+  view.create('line3d', [[0, 0, 0], [0, 0, 1.26]], {
+    strokeColor: t.text, strokeWidth: 2.5, lastArrow: true, fixed: true, highlight: false
+  });
+  view.create('point3d', [0, 0, 1.32], {
+    name: '法线 n', size: 0, fixed: true, highlight: false,
+    label: { offset: [6, 4], strokeColor: t.text, cssStyle: 'font-weight:700;font-size:12px', fixed: true }
+  });
+  // Central ray along (sin th, 0, cos th)
+  view.create('line3d', [[0, 0, 0], [function () { return Math.sin(th()); }, 0, function () { return Math.cos(th()); }]], {
+    strokeColor: t.secondary, strokeWidth: 2.5, lastArrow: true, fixed: true, highlight: false
+  });
+  // Angle arc theta between normal (+z) and central ray
+  view.create('curve3d', [
+    function (u) { return 0.45 * Math.sin(u); },
+    function () { return 0; },
+    function (u) { return 0.45 * Math.cos(u); },
+    [0, function () { return th(); }]
+  ], { strokeColor: t.secondary, strokeWidth: 2.2, fixed: true, highlight: false });
+  view.create('point3d', [
+    function () { return 0.58 * Math.sin(th() * 0.5); },
+    0,
+    function () { return 0.58 * Math.cos(th() * 0.5); }
+  ], {
+    name: 'θ', size: 0, fixed: true, highlight: false,
+    label: { offset: [2, 2], strokeColor: t.secondary, cssStyle: 'font-weight:700;font-size:14px', fixed: true }
+  });
+  // Solid angle cone (half-angle alpha = 0.24 rad) & spherical patch dOmega on unit sphere
+  var alpha = 0.24;
+  var coneX = function (v) { return Math.cos(alpha) * Math.sin(th()) + Math.sin(alpha) * Math.cos(v) * Math.cos(th()); };
+  var coneY = function (v) { return Math.sin(alpha) * Math.sin(v); };
+  var coneZ = function (v) { return Math.cos(alpha) * Math.cos(th()) - Math.sin(alpha) * Math.cos(v) * Math.sin(th()); };
+  view.create('curve3d', [coneX, coneY, coneZ, [0, 2 * Math.PI]], {
+    strokeColor: t.tertiary, strokeWidth: 2.4, fixed: true, highlight: false
+  });
+  [0, Math.PI / 2, Math.PI, 1.5 * Math.PI].forEach(function (v0) {
+    view.create('line3d', [
+      [0, 0, 0],
+      [function () { return coneX(v0); }, function () { return coneY(v0); }, function () { return coneZ(v0); }]
+    ], { strokeColor: t.tertiary, strokeWidth: 1.3, strokeOpacity: 0.75, fixed: true, highlight: false });
+  });
+  view.create('point3d', [
+    function () { return 1.12 * Math.sin(th()); },
+    0.16,
+    function () { return 1.12 * Math.cos(th()); }
+  ], {
+    name: '立体角 dΩ', size: 0, fixed: true, highlight: false,
+    label: { offset: [6, 0], strokeColor: t.tertiary, cssStyle: 'font-weight:700;font-size:13px', fixed: true }
+  });
+  return board;
+});
+</script>
+
+<p>这一结论与<strong>热力学第二定律</strong>一致。根据光路可逆性，若目标温度超过 5,500 °C，目标发出的热辐射会沿原光路返回太阳，导致热量自发从低温处流向高温处，与热力学第二定律矛盾。</p>
+
+<p>将目标浸没在高折射率介质（例如折射率 \(n \approx 2.4\) 的钻石）中时，焦点处的辐射亮度可以提高到 \(n^2 L_\odot\)。但物体自身向该介质发出的黑体辐射也会同步增大 \(n^2\) 倍，收支抵消，热平衡温度依然为 5,500 °C。</p>
+
+<hr />
+
+<h2 id="相空间与刘维尔定理">相空间与刘维尔定理</h2>
+
+<p>从经典力学的角度看，光学扩展量 \(G\) 等价于相空间体积。</p>
+
+<p>定义光学动量 \(\mathbf{p} = n\hat{\mathbf{s}}\)（方向沿光线，大小为折射率 \(n\)），其横向分量为 \(p_x = n\sin\theta\cos\phi\)、\(p_y = n\sin\theta\sin\phi\)。计算外积可得：</p>
+
+\[dp_x \wedge dp_y = n^2 \cos\theta \sin\theta \, d\theta \wedge d\phi = n^2 \cos\theta \, d\Omega\]
+
+<p>代入 \(G\) 的定义后，光学扩展量即为光子在横截面四维相空间 \((x, y, p_x, p_y)\) 中占据的体积：</p>
+
+\[G = \int_{\mathcal{D}} dx \wedge dy \wedge dp_x \wedge dp_y\]
+
+<p>根据经典力学的<strong>刘维尔定理（Liouville’s Theorem）</strong>，孤立、可逆的哈密顿系统在演化过程中严格保持相空间体积不变。</p>
+
+<p>实际应用中出现光学扩展量变化的情况，通常对应以下三种边界条件：</p>
+
+<ol>
+  <li><strong>自由度耦合</strong>：上述 \(G\) 仅统计了空间和方向自由度，未包含频率（能量）和偏振。在倍频等非线性光学过程中，横向 \(G\) 可以减小，相应的相空间体积转移到了能量维度。</li>
+  <li><strong>像差</strong>：像差不会引入漫反射，微观（细粒度）上的相空间体积严格不变，但相空间区域会被拉伸扭曲成细丝，导致宏观（粗粒度）包络面积膨胀，可用亮度下降。</li>
+  <li><strong>不可逆散射</strong>：光线经白墙或毛玻璃漫反射后，方向分布扩展到整个 \(2\pi\) 立体角，\(G\) 不可逆地增大，无法再通过镜面复原。</li>
+</ol>
+
+<hr />
+
+<h2 id="跨领域的对应关系">跨领域的对应关系</h2>
+
+<p>光学扩展量守恒在统计热力学和量子力学中均有直接对应：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>领域</th>
+      <th>核心守恒量</th>
+      <th>可逆演化</th>
+      <th>不可逆过程</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>几何光学</td>
+      <td>光学扩展量 \(G\)</td>
+      <td>反射、折射（\(\Delta G = 0\)）</td>
+      <td>漫反射、散射（\(\Delta G &gt; 0\)）</td>
+    </tr>
+    <tr>
+      <td>经典力学</td>
+      <td>相空间体积 \(\Omega_{\text{phase}}\)</td>
+      <td>哈密顿演化（刘维尔定理）</td>
+      <td>摩擦、耗散</td>
+    </tr>
+    <tr>
+      <td>统计热力学</td>
+      <td>熵 \(S = k_B \ln \Omega_{\text{phase}}\)</td>
+      <td>等熵过程（\(\Delta S = 0\)）</td>
+      <td>熵增（\(\Delta S &gt; 0\)）</td>
+    </tr>
+    <tr>
+      <td>量子力学</td>
+      <td>冯·诺依曼熵 \(S(\rho) = -\mathrm{Tr}(\rho \ln \rho)\)</td>
+      <td>幺正演化 \(e^{-iHt/\hbar}\)</td>
+      <td>测量、退相干</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>突破 5,500 °C 上限的方法，是打破孤立、可逆的被动演化。例如先用光伏电池将太阳能转化为电能，再驱动激光器或电弧炉，其本质是通过外部做功和散热将熵排向环境，从而在局部压缩相空间。</p>
+
+<hr />
+
+<h2 id="辛几何证明">辛几何证明</h2>
+
+<p>在<strong>辛几何（Symplectic Geometry）</strong>中，光学扩展量守恒可以通过微分形式直接证明。</p>
+
+<p>在相空间 \((\mathbf{q}, \mathbf{p})\) 中，定义<strong>庞加莱 1-形式</strong>（其沿光线的积分 \(\int \theta = \int n\,ds\) 即为光程）：</p>
+
+\[\theta = \mathbf{p} \cdot d\mathbf{q} = p_x \, dx + p_y \, dy + p_z \, dz\]
+
+<p>对 \(\theta\) 取外微分，得到<strong>辛 2-形式</strong>：</p>
+
+\[\omega = d\theta = dp_x \wedge dx + dp_y \wedge dy + dp_z \wedge dz\]
+
+<p>取横截面（\(dz = 0\)）上的限制 \(\omega_\perp = dp_x \wedge dx + dp_y \wedge dy\)，其外积平方即为四维相空间体积元：</p>
+
+\[\Omega_G = \frac{1}{2}\omega_\perp \wedge \omega_\perp = dp_x \wedge dx \wedge dp_y \wedge dy\]
+
+<p>光学扩展量可以写为 \(G = \int_{\mathcal{D}} \Omega_G\)。证明分为四步：</p>
+
+<ol>
+  <li>
+    <p><strong>构造光学哈密顿量</strong>：几何光学的程函方程对应的哈密顿量为</p>
+
+\[H(\mathbf{q}, \mathbf{p}) = \frac{1}{2}\left(\|\mathbf{p}\|^2 - n^2(\mathbf{q})\right) = 0\]
+
+    <p>光线在相空间中的演化由哈密顿矢量场 \(X_H\) 生成的流 \(\Phi_t\) 描述，满足内乘关系 \(\iota_{X_H}\omega = -dH\)。</p>
+  </li>
+  <li>
+    <p><strong>应用嘉当魔术公式</strong>：辛 2-形式 \(\omega\) 沿光线流 \(X_H\) 的李导数为</p>
+
+\[\mathcal{L}_{X_H}\omega = d(\iota_{X_H}\omega) + \iota_{X_H}(d\omega)\]
+  </li>
+  <li><strong>利用外微分幂零性 \(d^2 = 0\)</strong>：
+    <ul>
+      <li>由 \(\omega = d\theta\) 可得 \(d\omega = d^2\theta = 0\)；</li>
+      <li>代入 \(\iota_{X_H}\omega = -dH\) 可得 \(d(\iota_{X_H}\omega) = -d^2 H = 0\)。</li>
+    </ul>
+
+    <p>两项均为零，因此辛结构沿光线流守恒：</p>
+
+\[\mathcal{L}_{X_H}\omega = 0\]
+  </li>
+  <li>
+    <p><strong>推广到体积元</strong>：由李导数的莱布尼茨法则，体积元 \(\Omega_G = \frac{1}{2}\omega \wedge \omega\) 同样满足</p>
+
+\[\mathcal{L}_{X_H}\Omega_G = \frac{1}{2}(\mathcal{L}_{X_H}\omega)\wedge\omega + \frac{1}{2}\omega\wedge(\mathcal{L}_{X_H}\omega) = 0\]
+
+    <p>由此可知光线演化映射 \(\Phi_t\) 保持体积元不变（\(\Phi_t^*\Omega_G = \Omega_G\)），任意光束截面的光学扩展量严格守恒：</p>
+
+\[G(\mathcal{D}_t) = \int_{\Phi_t(\mathcal{D}_0)} \Omega_G = \int_{\mathcal{D}_0} \Phi_t^*\Omega_G = \int_{\mathcal{D}_0} \Omega_G = G(\mathcal{D}_0)\]
+  </li>
+</ol>
+
+<p>上述推导也直接对应了守恒律的适用范围：</p>
+
+<ul>
+  <li><strong>连续介质</strong>：由连续哈密顿流 \(\Phi_t\) 支配，\(G\) 严格守恒。</li>
+  <li><strong>镜面与透镜界面</strong>：反射定律和斯涅尔定律在局部构成离散的辛同胚，同样保持 \(\omega_\perp\) 与 \(G\) 不变。</li>
+  <li><strong>漫反射与随机散射</strong>：破坏了单值的哈密顿流与拉回映射，守恒前提不再成立。</li>
+</ul>
+
+  </div>
+
+  <nav class="md-post-nav" aria-label="Post navigation">
+    
+      <a class="md-nav-card md-nav-card--prev" href="/2013/05/30/sliding-puzzle/">
+        <span class="md-nav-card__eyebrow">&larr; 上一篇</span>
+        <span class="md-nav-card__title">滑块游戏</span>
+      </a>
+    
+
+    
+      <span class="md-nav-card md-nav-card--empty"></span>
+    
+  </nav>
+
+  
+
+</article>
+
+
+
+          <footer class="md-footer">
+            <p>&copy; 2026 Zang MingJie &middot; <a href="/atom.xml">Atom</a> &middot; <a href="/rss.xml">RSS</a> &middot; <a href="https://github.com/kghost">GitHub</a></p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+        window.__getEffectiveTheme = function () {
+          var attr = root.getAttribute('data-theme');
+          if (attr === 'light' || attr === 'dark') return attr;
+          return mq.matches ? 'dark' : 'light';
+        };
+
+        document.querySelectorAll('.md-theme-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = window.__getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: next } }));
+          });
+        });
+
+        mq.addEventListener('change', function () {
+          if (!root.getAttribute('data-theme')) {
+            window.dispatchEvent(new CustomEvent('md-theme-change', { detail: { theme: window.__getEffectiveTheme() } }));
+          }
+        });
+
+        // Mobile modal drawer toggle
+        var drawer = document.getElementById('md-drawer');
+        var scrim = document.getElementById('md-drawer-scrim');
+        var openBtn = document.getElementById('md-drawer-open');
+        function closeDrawer() {
+          drawer.classList.remove('is-open');
+          scrim.classList.remove('is-open');
+        }
+        if (openBtn && drawer && scrim) {
+          openBtn.addEventListener('click', function () {
+            drawer.classList.add('is-open');
+            scrim.classList.add('is-open');
+          });
+          scrim.addEventListener('click', closeDrawer);
+          drawer.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', closeDrawer);
+          });
+        }
+
+        // Scroll active timeline item into view inside the drawer
+        var active = document.querySelector('.md-timeline-item.is-active');
+        if (active) {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+
+        // Wrap content tables so wide tables scroll horizontally on narrow screens
+        document.querySelectorAll('.md-content table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+      })();
+    </script>
+
+    
+
+    
+    <script>
+      (function () {
+        var boards = {};
+        function getJXGTheme(themeName) {
+          var isDark = themeName === 'dark';
+          return {
+            isDark: isDark,
+            text: isDark ? '#e6e1e5' : '#1c1b1f',
+            muted: isDark ? '#a8a2b2' : '#5f5b66',
+            grid: isDark ? '#3a3742' : '#dedae6',
+            axis: isDark ? '#8e8899' : '#6e6a77',
+            primary: isDark ? '#d0bcff' : '#6750a4',
+            secondary: isDark ? '#f2b8b5' : '#b3261e',
+            tertiary: isDark ? '#7dd3fc' : '#0284c7',
+            accent: isDark ? '#86efac' : '#15803d'
+          };
+        }
+
+        function renderAllJXG(themeName) {
+          if (typeof window.JXG === 'undefined') return;
+          var theme = getJXGTheme(themeName || window.__getEffectiveTheme());
+          window.JXG.Options.text.strokeColor = theme.text;
+          window.JXG.Options.text.highlightStrokeColor = theme.text;
+          window.JXG.Options.label.strokeColor = theme.text;
+          window.JXG.Options.label.highlightStrokeColor = theme.text;
+          if (window.JXG.Options.slider && window.JXG.Options.slider.label) {
+            window.JXG.Options.slider.label.strokeColor = theme.text;
+            window.JXG.Options.slider.label.highlightStrokeColor = theme.text;
+          }
+          window.__runJXG = function (item) {
+            try {
+              if (boards[item.id]) {
+                window.JXG.JSXGraph.freeBoard(boards[item.id]);
+              }
+              boards[item.id] = item.fn(window.JXG, item.id, theme);
+            } catch (e) {
+              console.error(e);
+            }
+          };
+          window.__jxgInitDone = true;
+          (window.__jxgQueue || []).forEach(window.__runJXG);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+          renderAllJXG(window.__getEffectiveTheme());
+        });
+        window.addEventListener('md-theme-change', function (e) {
+          renderAllJXG(e.detail.theme);
+        });
+      })();
+    </script>
+    
+  </body>
+</html>
+

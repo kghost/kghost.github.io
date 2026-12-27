@@ -26,6 +26,8 @@
 
     
 
+    
+
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
@@ -74,6 +76,23 @@
 
         <nav class="md-drawer__timeline" aria-label="Timeline">
           
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2026</span>
+              <span class="md-timeline-year__count">1</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2026/12/27/etendue-conservation/" title="光学扩展量：聚光温度上限与辛几何守恒">
+                  <time class="md-timeline-item__date" datetime="2026-12-27T00:00:00+00:00">12-27</time>
+                  <span class="md-timeline-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
           
           <div class="md-timeline-group">
             <div class="md-timeline-year">
@@ -290,7 +309,7 @@
   
   <a class="md-chip" href="#math-ref">
     <span>math</span>
-    <span class="md-chip__count">4</span>
+    <span class="md-chip__count">5</span>
   </a>
   
   <a class="md-chip" href="#linux-ref">
@@ -325,6 +344,11 @@
   
   <a class="md-chip" href="#multithreading-ref">
     <span>multithreading</span>
+    <span class="md-chip__count">1</span>
+  </a>
+  
+  <a class="md-chip" href="#physics-ref">
+    <span>physics</span>
     <span class="md-chip__count">1</span>
   </a>
   
@@ -408,9 +432,16 @@
   <section class="md-archive-group" id="math-ref">
     <div class="md-archive-group__header">
       <h2 class="md-archive-year">math</h2>
-      <span class="md-badge">4</span>
+      <span class="md-badge">5</span>
     </div>
     <ul class="md-list-card">
+      
+      <li class="md-list-item">
+        <a class="md-list-item__link" href="/2026/12/27/etendue-conservation/">
+          <span class="md-list-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+          <time class="md-list-item__meta" datetime="2026-12-27T00:00:00+00:00">2026-12-27</time>
+        </a>
+      </li>
       
       <li class="md-list-item">
         <a class="md-list-item__link" href="/2013/05/30/sliding-puzzle/">
@@ -604,6 +635,23 @@
     </ul>
   </section>
   
+  <section class="md-archive-group" id="physics-ref">
+    <div class="md-archive-group__header">
+      <h2 class="md-archive-year">physics</h2>
+      <span class="md-badge">1</span>
+    </div>
+    <ul class="md-list-card">
+      
+      <li class="md-list-item">
+        <a class="md-list-item__link" href="/2026/12/27/etendue-conservation/">
+          <span class="md-list-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+          <time class="md-list-item__meta" datetime="2026-12-27T00:00:00+00:00">2026-12-27</time>
+        </a>
+      </li>
+      
+    </ul>
+  </section>
+  
 </div>
 
 </div>
@@ -668,8 +716,19 @@
         if (active) {
           active.scrollIntoView({ block: 'nearest' });
         }
+
+        // Wrap content tables so wide tables scroll horizontally on narrow screens
+        document.querySelectorAll('.md-content table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
       })();
     </script>
+
+    
 
     
   </body>

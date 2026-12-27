@@ -840,6 +840,28 @@ a:hover {
 }
 
 /* Tables */
+.md-content .md-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.25em 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--md-sys-shape-corner-medium);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+.md-content .md-table-wrap table {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.md-content .md-table-wrap th,
+.md-content .md-table-wrap td:first-child {
+  white-space: nowrap;
+}
+
 .md-content table {
   width: 100%;
   margin: 1.25em 0;
@@ -903,10 +925,46 @@ a:hover {
   height: auto;
 }
 
+/* Interactive Math Figures (JSXGraph) */
+.md-content .md-plot-card {
+  margin: 1.5em 0;
+  padding: 12px 12px 8px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  overflow: hidden;
+}
+
+.md-content .md-plot {
+  width: 100%;
+  height: 360px;
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+.md-content .md-plot--3d {
+  height: 400px;
+}
+
+.md-content .md-plot__caption {
+  margin: 6px 8px 4px;
+  font-size: 0.85rem;
+  color: var(--md-sys-color-on-surface-variant);
+  text-align: center;
+}
+
 /* MathJax */
 .md-content .MathJax_Display,
-.md-content .MathJax {
+.md-content .MathJax,
+.md-content mjx-container {
   color: var(--md-sys-color-on-surface) !important;
+  line-height: normal;
+}
+
+.md-content .MathJax_Display,
+.md-content mjx-container[display="true"] {
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px 0;

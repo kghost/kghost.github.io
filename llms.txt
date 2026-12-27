@@ -16,6 +16,7 @@
 
 ## Posts
 
+- [光学扩展量：聚光温度上限与辛几何守恒](https://blog.kghost.info/2026/12/27/etendue-conservation/) (2026-12-27)
 - [滑块游戏](https://blog.kghost.info/2013/05/30/sliding-puzzle/) (2013-05-30)
 - [多线程程序中使用 Fork/Exec](https://blog.kghost.info/2013/04/27/fork-multi-thread/) (2013-04-27)
 - [网络虚拟化技术（二）: TUN/TAP MACVLAN MACVTAP](https://blog.kghost.info/2013/03/27/linux-network-tun/) (2013-03-27)

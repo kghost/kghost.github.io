@@ -26,6 +26,8 @@
 
     
 
+    
+
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
@@ -74,6 +76,23 @@
 
         <nav class="md-drawer__timeline" aria-label="Timeline">
           
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2026</span>
+              <span class="md-timeline-year__count">1</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2026/12/27/etendue-conservation/" title="光学扩展量：聚光温度上限与辛几何守恒">
+                  <time class="md-timeline-item__date" datetime="2026-12-27T00:00:00+00:00">12-27</time>
+                  <span class="md-timeline-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
           
           <div class="md-timeline-group">
             <div class="md-timeline-year">
@@ -489,6 +508,15 @@
         if (active) {
           active.scrollIntoView({ block: 'nearest' });
         }
+
+        // Wrap content tables so wide tables scroll horizontally on narrow screens
+        document.querySelectorAll('.md-content table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
       })();
     </script>
 
@@ -526,6 +554,8 @@
       await renderMermaid(window.__getEffectiveTheme());
       window.addEventListener('md-theme-change', (e) => renderMermaid(e.detail.theme));
     </script>
+    
+
     
   </body>
 </html>

@@ -26,6 +26,8 @@
 
     
 
+    
+
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
@@ -74,6 +76,23 @@
 
         <nav class="md-drawer__timeline" aria-label="Timeline">
           
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2026</span>
+              <span class="md-timeline-year__count">1</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2026/12/27/etendue-conservation/" title="光学扩展量：聚光温度上限与辛几何守恒">
+                  <time class="md-timeline-item__date" datetime="2026-12-27T00:00:00+00:00">12-27</time>
+                  <span class="md-timeline-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
           
           <div class="md-timeline-group">
             <div class="md-timeline-year">
@@ -287,6 +306,13 @@
   <ul class="md-list-card">
     
     <li class="md-list-item">
+      <a class="md-list-item__link" href="/2026/12/27/etendue-conservation/">
+        <span class="md-list-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+        <time class="md-list-item__meta" datetime="2026-12-27T00:00:00+00:00">2026-12-27</time>
+      </a>
+    </li>
+    
+    <li class="md-list-item">
       <a class="md-list-item__link" href="/2013/05/30/sliding-puzzle/">
         <span class="md-list-item__title">滑块游戏</span>
         <time class="md-list-item__meta" datetime="2013-05-30T00:00:00+00:00">2013-05-30</time>
@@ -318,13 +344,6 @@
       <a class="md-list-item__link" href="/2012/10/16/understand-functional-programming/">
         <span class="md-list-item__title">理解函数语言</span>
         <time class="md-list-item__meta" datetime="2012-10-16T00:00:00+00:00">2012-10-16</time>
-      </a>
-    </li>
-    
-    <li class="md-list-item">
-      <a class="md-list-item__link" href="/2012/08/20/tty-multi-tasking/">
-        <span class="md-list-item__title">Linux的控制台（TTY/PTY）与多任务（MULTI-TASKING）</span>
-        <time class="md-list-item__meta" datetime="2012-08-20T00:00:00+00:00">2012-08-20</time>
       </a>
     </li>
     
@@ -392,8 +411,19 @@
         if (active) {
           active.scrollIntoView({ block: 'nearest' });
         }
+
+        // Wrap content tables so wide tables scroll horizontally on narrow screens
+        document.querySelectorAll('.md-content table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
       })();
     </script>
+
+    
 
     
   </body>

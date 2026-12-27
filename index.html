@@ -26,6 +26,8 @@
 
     
 
+    
+
     <!-- atom & rss feed -->
     <link href="/atom.xml" type="application/atom+xml" rel="alternate" title="Sitewide ATOM Feed">
     <link href="/rss.xml" type="application/rss+xml" rel="alternate" title="Sitewide RSS Feed">
@@ -74,6 +76,23 @@
 
         <nav class="md-drawer__timeline" aria-label="Timeline">
           
+          
+          <div class="md-timeline-group">
+            <div class="md-timeline-year">
+              <span>2026</span>
+              <span class="md-timeline-year__count">1</span>
+            </div>
+            <ul class="md-timeline-list">
+              
+              <li>
+                <a class="md-timeline-item" href="/2026/12/27/etendue-conservation/" title="光学扩展量：聚光温度上限与辛几何守恒">
+                  <time class="md-timeline-item__date" datetime="2026-12-27T00:00:00+00:00">12-27</time>
+                  <span class="md-timeline-item__title">光学扩展量：聚光温度上限与辛几何守恒</span>
+                </a>
+              </li>
+              
+            </ul>
+          </div>
           
           <div class="md-timeline-group">
             <div class="md-timeline-year">
@@ -277,7 +296,7 @@
 
 <section class="md-hero">
   <h1 class="md-hero__title">Yume</h1>
-  <p class="md-hero__subtitle">Zang MingJie 的技术博客 · 共 21 篇文章</p>
+  <p class="md-hero__subtitle">Zang MingJie 的技术博客 · 共 22 篇文章</p>
   <div class="md-hero__actions">
     <a class="md-btn md-btn--filled" href="/tags/">按标签查看</a>
   </div>
@@ -286,6 +305,24 @@
 <section class="md-section">
   <h2 class="md-section-title">全部文章</h2>
   <div class="md-card-list">
+    
+    <article class="md-card">
+      <a class="md-card__link" href="/2026/12/27/etendue-conservation/">
+        <div class="md-card__meta">
+          <time datetime="2026-12-27T00:00:00+00:00">2026-12-27</time>
+        </div>
+        <h3 class="md-card__title">光学扩展量：聚光温度上限与辛几何守恒</h3>
+      </a>
+      
+      <div class="md-card__chips">
+        
+          <a class="md-chip md-chip--sm" href="/tags/#physics-ref">physics</a>
+        
+          <a class="md-chip md-chip--sm" href="/tags/#math-ref">math</a>
+        
+      </div>
+      
+    </article>
     
     <article class="md-card">
       <a class="md-card__link" href="/2013/05/30/sliding-puzzle/">
@@ -693,8 +730,19 @@
         if (active) {
           active.scrollIntoView({ block: 'nearest' });
         }
+
+        // Wrap content tables so wide tables scroll horizontally on narrow screens
+        document.querySelectorAll('.md-content table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
       })();
     </script>
+
+    
 
     
   </body>
