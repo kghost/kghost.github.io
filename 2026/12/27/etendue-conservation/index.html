@@ -362,54 +362,75 @@
 <p>在微分形式下，截面积 2-形式 \(dA = dx \wedge dy\) 与立体角 2-形式 \(d\Omega = \sin\theta \, d\theta \wedge d\phi\) 的外积构成四维体积元 \(dA \wedge d\Omega\)，上述关系即为其积分守恒。光束变细的同时，发散角也随之变大。</p>
 
 <div class="md-plot-card">
+  <div id="jxg-beam-readout" class="md-plot__readout"><span>A<sub>出</sub>/A<sub>入</sub> = 0.25</span><span>Ω<sub>出</sub>/Ω<sub>入</sub> = 4.00</span><span>A·Ω = 1.00</span></div>
   <div id="jxg-beam-compressor" class="md-plot jxgbox"></div>
-  <div class="md-plot__caption">图 1：透镜缩束光路——截面积 A 由光束直径 D 决定，发散半角 θ 是边缘光线与光轴的夹角。拖动滑块减小缩束比 k，光束变细的同时发散角必然变大</div>
+  <div class="md-plot__controls">
+    <div class="md-plot__control-group">
+      <label class="md-slider-row" for="jxg-beam-k">
+        <span class="md-slider-row__label">缩束比 k</span>
+        <input id="jxg-beam-k" class="md-slider" type="range" min="0.35" max="1.00" step="0.05" value="0.50" />
+        <span id="jxg-beam-k-val" class="md-slider-row__value">0.50</span>
+      </label>
+    </div>
+  </div>
+  <div class="md-plot__caption">图 1：透镜缩束光路——截面积 A 由光束直径 D 决定，发散半角 θ 是边缘光线与光轴的夹角。拖动右下角滑块减小缩束比 k，光束变细的同时发散角必然变大</div>
 </div>
 <script>
 registerJXG('jxg-beam-compressor', function (JXG, id, t) {
+  var kInput = document.getElementById('jxg-beam-k');
+  var kValEl = document.getElementById('jxg-beam-k-val');
+  var readoutEl = document.getElementById('jxg-beam-readout');
+  var kv = parseFloat(kInput.value);
+  function syncSlider(el) {
+    var min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+    el.style.setProperty('--md-slider-pct', ((val - min) / (max - min) * 100) + '%');
+  }
+  function syncReadout() {
+    kValEl.textContent = kv.toFixed(2);
+    readoutEl.innerHTML =
+      '<span>A<sub>出</sub>/A<sub>入</sub> = ' + (kv * kv).toFixed(2) + '</span>' +
+      '<span>Ω<sub>出</sub>/Ω<sub>入</sub> = ' + (1 / (kv * kv)).toFixed(2) + '</span>' +
+      '<span>A·Ω = 1.00</span>';
+    syncSlider(kInput);
+  }
+  syncReadout();
   var board = JXG.JSXGraph.initBoard(id, {
-    boundingbox: [-5.4, 3.0, 5.4, -3.1],
+    boundingbox: [-5.4, 2.2, 5.4, -2.45],
     axis: false,
     showCopyright: false,
     showNavigation: false,
     keepAspectRatio: false,
     pan: { enabled: false },
-    zoom: { enabled: false }
+    zoom: { enabled: false },
+    registerEvents: { fullscreen: false, keyboard: false, pointer: false, resize: true, wheel: false }
   });
-  var k = board.create('slider', [[1.1, -2.65], [3.2, -2.65], [0.35, 0.5, 1.0]], {
-    name: '缩束比 k', snapWidth: 0.05,
-    baseline: { strokeColor: t.axis, fixed: true, highlight: false },
-    highline: { strokeColor: t.primary, fixed: true, highlight: false },
-    strokeColor: t.primary, fillColor: t.primary,
-    label: { strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true }
-  });
-  var xL = -4.9, x1 = -2.1, x2 = 1.1, xR = 4.9, L = x2 - x1;
+  var xL = -4.9, x1 = -2.1, x2 = 0.9, xR = 4.9, L = x2 - x1;
   var R1 = 1.45, tan1 = 0.16;
-  var xf = function () { return x1 + L / (1 + k.Value()); };
-  var R2 = function () { return k.Value() * R1; };
-  var tan2 = function () { return tan1 / k.Value(); };
-  var xCross = function () { return x2 + k.Value() * L; };
+  var xf = function () { return x1 + L / (1 + kv); };
+  var R2 = function () { return kv * R1; };
+  var tan2 = function () { return tan1 / kv; };
+  var xCross = function () { return x2 + kv * L; };
   // Optical axis
   board.create('segment', [[xL, 0], [xR, 0]], { strokeColor: t.axis, strokeWidth: 1, dash: 2, fixed: true, highlight: false });
   // Shaded beam envelopes (showing cross-section A_in and A_out)
   board.create('polygon', [[xL, R1], [x1, R1], [x1, -R1], [xL, -R1]], {
     fillColor: t.primary, fillOpacity: 0.12,
-    borders: { strokeColor: t.primary, strokeWidth: 1.8 },
-    vertices: { visible: false }, highlight: false, fixed: true
+    borders: { strokeColor: t.primary, strokeWidth: 1.8, fixed: true, highlight: false },
+    vertices: { visible: false, fixed: true }, highlight: false, fixed: true
   });
   board.create('polygon', [
     [x1, R1], [xf, 0], [x1, -R1]
   ], {
     fillColor: t.primary, fillOpacity: 0.07,
-    borders: { strokeColor: t.primary, strokeWidth: 1.2, dash: 1 },
-    vertices: { visible: false }, highlight: false
+    borders: { strokeColor: t.primary, strokeWidth: 1.2, dash: 1, fixed: true, highlight: false },
+    vertices: { visible: false, fixed: true }, highlight: false, fixed: true
   });
   board.create('polygon', [
     [xf, 0], [x2, function () { return R2(); }], [x2, function () { return -R2(); }]
   ], {
     fillColor: t.tertiary, fillOpacity: 0.08,
-    borders: { strokeColor: t.tertiary, strokeWidth: 1.2, dash: 1 },
-    vertices: { visible: false }, highlight: false
+    borders: { strokeColor: t.tertiary, strokeWidth: 1.2, dash: 1, fixed: true, highlight: false },
+    vertices: { visible: false, fixed: true }, highlight: false, fixed: true
   });
   board.create('polygon', [
     [x2, function () { return R2(); }],
@@ -418,14 +439,14 @@ registerJXG('jxg-beam-compressor', function (JXG, id, t) {
     [x2, function () { return -R2(); }]
   ], {
     fillColor: t.tertiary, fillOpacity: 0.14,
-    borders: { strokeColor: t.tertiary, strokeWidth: 1.8 },
-    vertices: { visible: false }, highlight: false
+    borders: { strokeColor: t.tertiary, strokeWidth: 1.8, fixed: true, highlight: false },
+    vertices: { visible: false, fixed: true }, highlight: false, fixed: true
   });
   // Lenses
   board.create('segment', [[x1, -1.85], [x1, 1.85]], { strokeColor: t.text, strokeWidth: 2.4, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
   board.create('segment', [[x2, -1.55], [x2, 1.55]], { strokeColor: t.text, strokeWidth: 2.4, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
-  board.create('text', [x1 - 0.35, -2.18, '透镜 1'], { fontSize: 12, strokeColor: t.muted, fixed: true });
-  board.create('text', [x2 - 0.35, -1.92, '透镜 2'], { fontSize: 12, strokeColor: t.muted, fixed: true });
+  board.create('text', [x1, -2.18, '透镜 1'], { fontSize: 12, anchorX: 'middle', strokeColor: t.muted, cssStyle: 'white-space:nowrap', fixed: true, highlight: false });
+  board.create('text', [x2, -1.92, '透镜 2'], { fontSize: 12, anchorX: 'middle', strokeColor: t.muted, cssStyle: 'white-space:nowrap', fixed: true, highlight: false });
   // Divergence rays (+theta and -theta chief rays through center of Lens 1)
   var yIn = (x1 - xL) * tan1;
   var yAt2 = L * tan1;
@@ -434,33 +455,33 @@ registerJXG('jxg-beam-compressor', function (JXG, id, t) {
   board.create('segment', [[xL, yIn], [x1, 0]], { strokeColor: t.secondary, strokeWidth: 1.8, fixed: true, highlight: false });
   board.create('segment', [[x1, 0], [x2, yAt2]], { strokeColor: t.secondary, strokeWidth: 1.4, dash: 2, fixed: true, highlight: false });
   board.create('segment', [[x1, 0], [x2, -yAt2]], { strokeColor: t.secondary, strokeWidth: 1.4, dash: 2, fixed: true, highlight: false });
-  board.create('segment', [[x2, yAt2], [xR, yOut]], { strokeColor: t.secondary, strokeWidth: 1.8, highlight: false });
-  board.create('segment', [[x2, -yAt2], [xR, function () { return -yOut(); }]], { strokeColor: t.secondary, strokeWidth: 1.8, highlight: false });
+  board.create('segment', [[x2, yAt2], [xR, yOut]], { strokeColor: t.secondary, strokeWidth: 1.8, fixed: true, highlight: false });
+  board.create('segment', [[x2, -yAt2], [xR, function () { return -yOut(); }]], { strokeColor: t.secondary, strokeWidth: 1.8, fixed: true, highlight: false });
   // Angle arcs for theta_in and theta_out
   var arcR1 = 1.15;
   board.create('curve', [
     function (u) { return x1 - arcR1 * Math.cos(u); },
     function (u) { return arcR1 * Math.sin(u); },
     0, Math.atan(tan1)
-  ], { strokeColor: t.secondary, strokeWidth: 2, highlight: false });
-  board.create('text', [x1 - 1.65, 0.25, 'θ入'], { fontSize: 13, strokeColor: t.secondary, cssStyle: 'font-weight:700', fixed: true });
-  var arcR2 = 0.85;
+  ], { strokeColor: t.secondary, strokeWidth: 2, fixed: true, highlight: false });
+  board.create('text', [x1 - 1.55, 0.48, 'θ入'], { fontSize: 13, strokeColor: t.secondary, cssStyle: 'font-weight:700;white-space:nowrap', fixed: true, highlight: false });
+  var arcR2 = 0.72;
   board.create('curve', [
     function (u) { return xCross() + arcR2 * Math.cos(u); },
     function (u) { return arcR2 * Math.sin(u); },
     0, function () { return Math.atan(tan2()); }
-  ], { strokeColor: t.secondary, strokeWidth: 2, highlight: false });
-  board.create('text', [function () { return xCross() + 0.92; }, 0.35, 'θ出'], { fontSize: 13, strokeColor: t.secondary, cssStyle: 'font-weight:700' });
+  ], { strokeColor: t.secondary, strokeWidth: 2, fixed: true, highlight: false });
+  board.create('text', [function () { return xCross() + 0.78; }, 0.36, 'θ出'], { fontSize: 13, strokeColor: t.secondary, cssStyle: 'font-weight:700;white-space:nowrap', fixed: true, highlight: false });
   // Diameter / Area annotations
   board.create('segment', [[-4.35, -R1], [-4.35, R1]], { strokeColor: t.primary, strokeWidth: 1.5, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
-  board.create('text', [-5.25, 0.85, '截面积 A入'], { fontSize: 12, strokeColor: t.primary, cssStyle: 'font-weight:600', fixed: true });
-  board.create('segment', [[4.55, function () { return -R2(); }], [4.55, function () { return R2(); }]], { strokeColor: t.tertiary, strokeWidth: 1.5, firstArrow: true, lastArrow: true, highlight: false });
-  board.create('text', [3.75, function () { return R2() + 0.28; }, '截面积 A出'], { fontSize: 12, strokeColor: t.tertiary, cssStyle: 'font-weight:600' });
-  // Live formula readout (top-left)
-  board.create('text', [-5.1, 2.55, function () {
-    var kv = k.Value();
-    return 'A出/A入 = ' + (kv * kv).toFixed(2) + '   Ω出/Ω入 = ' + (1 / (kv * kv)).toFixed(2) + '   A·Ω = 1.00';
-  }], { fontSize: 13, strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true });
+  board.create('text', [-4.9, R1 + 0.28, '截面积 A入'], { fontSize: 12, anchorX: 'left', strokeColor: t.primary, cssStyle: 'font-weight:600;white-space:nowrap', fixed: true, highlight: false });
+  board.create('segment', [[4.55, function () { return -R2(); }], [4.55, function () { return R2(); }]], { strokeColor: t.tertiary, strokeWidth: 1.5, firstArrow: true, lastArrow: true, fixed: true, highlight: false });
+  board.create('text', [4.9, function () { return R2() + 0.28; }, '截面积 A出'], { fontSize: 12, anchorX: 'right', strokeColor: t.tertiary, cssStyle: 'font-weight:600;white-space:nowrap', fixed: true, highlight: false });
+  kInput.oninput = function () {
+    kv = parseFloat(kInput.value);
+    syncReadout();
+    board.update();
+  };
   return board;
 });
 </script>
@@ -498,38 +519,81 @@ registerJXG('jxg-beam-compressor', function (JXG, id, t) {
 \[\frac{\Phi}{A} \le \pi L_\odot = \sigma T_\odot^4\]
 
 <div class="md-plot-card">
+  <div id="jxg-etendue-readout" class="md-plot__readout">有效投影 dA·cos θ = 0.79 dA</div>
   <div id="jxg-etendue-3d" class="md-plot md-plot--3d jxgbox"></div>
-  <div class="md-plot__caption">图 2：光学扩展量各物理量的 3D 几何定义——底面微元 dA、法线夹角 θ、以及光锥在单位球面上截出的立体角 dΩ（可拖动滑块改变倾角 θ，也可拖拽旋转视角）</div>
+  <div class="md-plot__controls">
+    <div class="md-plot__control-group">
+      <label class="md-slider-row" for="jxg-etendue-th">
+        <span class="md-slider-row__label">倾角 θ</span>
+        <input id="jxg-etendue-th" class="md-slider md-slider--secondary" type="range" min="0" max="72" step="1" value="38" />
+        <span id="jxg-etendue-th-val" class="md-slider-row__value">38°</span>
+      </label>
+      <label class="md-slider-row" for="jxg-etendue-az">
+        <span class="md-slider-row__label">方位角 φ</span>
+        <input id="jxg-etendue-az" class="md-slider" type="range" min="0" max="360" step="1" value="57" />
+        <span id="jxg-etendue-az-val" class="md-slider-row__value">57°</span>
+      </label>
+      <label class="md-slider-row" for="jxg-etendue-el">
+        <span class="md-slider-row__label">仰角 α</span>
+        <input id="jxg-etendue-el" class="md-slider" type="range" min="5" max="65" step="1" value="18" />
+        <span id="jxg-etendue-el-val" class="md-slider-row__value">18°</span>
+      </label>
+    </div>
+  </div>
+  <div class="md-plot__caption">图 2：光学扩展量各物理量的 3D 几何定义——底面微元 dA、法线夹角 θ、以及光锥在单位球面上截出的立体角 dΩ（可通过右下角滑块调节倾角 θ 与 3D 视角）</div>
 </div>
 <script>
 registerJXG('jxg-etendue-3d', function (JXG, id, t) {
+  var thInput = document.getElementById('jxg-etendue-th');
+  var azInput = document.getElementById('jxg-etendue-az');
+  var elInput = document.getElementById('jxg-etendue-el');
+  var thValEl = document.getElementById('jxg-etendue-th-val');
+  var azValEl = document.getElementById('jxg-etendue-az-val');
+  var elValEl = document.getElementById('jxg-etendue-el-val');
+  var readoutEl = document.getElementById('jxg-etendue-readout');
+  var thDeg = parseFloat(thInput.value);
+  var azDeg = parseFloat(azInput.value);
+  var elDeg = parseFloat(elInput.value);
+  var th = function () { return thDeg * Math.PI / 180; };
+  function syncSlider(el) {
+    var min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+    el.style.setProperty('--md-slider-pct', ((val - min) / (max - min) * 100) + '%');
+  }
+  function syncUI() {
+    thValEl.textContent = Math.round(thDeg) + '°';
+    azValEl.textContent = Math.round(azDeg) + '°';
+    elValEl.textContent = Math.round(elDeg) + '°';
+    readoutEl.textContent = '有效投影 dA·cos θ = ' + Math.cos(th()).toFixed(2) + ' dA';
+    syncSlider(thInput);
+    syncSlider(azInput);
+    syncSlider(elInput);
+  }
+  syncUI();
   var board = JXG.JSXGraph.initBoard(id, {
-    boundingbox: [-4.4, 4.1, 4.4, -4.1],
+    boundingbox: [-3.1, 1.82, 3.1, -2.60],
     axis: false,
     showCopyright: false,
     showNavigation: false,
     keepAspectRatio: true,
     pan: { enabled: false },
-    zoom: { enabled: false }
+    zoom: { enabled: false },
+    registerEvents: { fullscreen: false, keyboard: false, pointer: false, resize: true, wheel: false }
   });
-  var thDeg = board.create('slider', [[0.2, -3.55], [2.2, -3.55], [0, 38, 72]], {
-    name: '倾角 θ (°)', snapWidth: 1, precision: 0,
-    baseline: { strokeColor: t.axis, fixed: true, highlight: false },
-    highline: { strokeColor: t.secondary, fixed: true, highlight: false },
-    strokeColor: t.secondary, fillColor: t.secondary,
-    label: { strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true }
-  });
-  var th = function () { return thDeg.Value() * Math.PI / 180; };
-  board.create('text', [-4.1, 3.55, function () {
-    return '有效投影 dA·cos θ = ' + Math.cos(th()).toFixed(2) + ' dA';
-  }], { fontSize: 13, strokeColor: t.text, cssStyle: 'font-weight:600', fixed: true, highlight: false });
   var view = board.create('view3d', [
-    [-2.5, -2.2], [5.0, 5.0],
+    [-2.5, -2.45], [5.0, 5.0],
     [[-1.2, 1.2], [-1.2, 1.2], [0, 1.35]]
   ], {
     projection: 'parallel',
-    az: { pointer: { enabled: true }, slider: { visible: false } },
-    el: { pointer: { enabled: true }, slider: { visible: false } },
+    az: {
+      pointer: { enabled: false },
+      keyboard: { enabled: false },
+      slider: { visible: false, start: azDeg * Math.PI / 180 }
+    },
+    el: {
+      pointer: { enabled: false },
+      keyboard: { enabled: false },
+      slider: { visible: false, start: elDeg * Math.PI / 180 }
+    },
     xPlaneRear: { visible: false },
     yPlaneRear: { visible: false },
     zPlaneRear: { fillColor: t.grid, fillOpacity: 0.2, fixed: true, highlight: false },
@@ -550,17 +614,23 @@ registerJXG('jxg-etendue-3d', function (JXG, id, t) {
     fillColor: t.primary, fillOpacity: 0.14,
     fixed: true, highlight: false
   });
-  // Surface element dA on z=0 plane
+  // Surface element dA on z=0 plane (strictly fixed)
   var s = 0.24;
-  view.create('polygon3d', [[-s, -s, 0], [s, -s, 0], [s, s, 0], [-s, s, 0]], {
+  var dAPoly = view.create('polygon3d', [[-s, -s, 0], [s, -s, 0], [s, s, 0], [-s, s, 0]], {
     fillColor: t.primary, fillOpacity: 0.35,
     strokeColor: t.primary, strokeWidth: 2,
-    vertices: { visible: false },
+    vertices: { visible: false, fixed: true },
+    borders: { fixed: true, highlight: false },
     fixed: true, highlight: false
   });
+  dAPoly.isDraggable = false;
+  if (dAPoly.element2D) {
+    dAPoly.element2D.setAttribute({ fixed: true, highlight: false });
+    dAPoly.element2D.isDraggable = false;
+  }
   view.create('point3d', [0.36, -0.36, 0], {
     name: 'dA', size: 0, fixed: true, highlight: false,
-    label: { offset: [4, -4], strokeColor: t.primary, cssStyle: 'font-weight:700;font-size:13px', fixed: true }
+    label: { offset: [4, -4], strokeColor: t.primary, cssStyle: 'font-weight:700;font-size:13px', fixed: true, highlight: false }
   });
   // Surface normal vector n
   view.create('line3d', [[0, 0, 0], [0, 0, 1.26]], {
@@ -568,7 +638,7 @@ registerJXG('jxg-etendue-3d', function (JXG, id, t) {
   });
   view.create('point3d', [0, 0, 1.32], {
     name: '法线 n', size: 0, fixed: true, highlight: false,
-    label: { offset: [6, 4], strokeColor: t.text, cssStyle: 'font-weight:700;font-size:12px', fixed: true }
+    label: { offset: [6, 4], strokeColor: t.text, cssStyle: 'font-weight:700;font-size:12px', fixed: true, highlight: false }
   });
   // Central ray along (sin th, 0, cos th)
   view.create('line3d', [[0, 0, 0], [function () { return Math.sin(th()); }, 0, function () { return Math.cos(th()); }]], {
@@ -587,7 +657,7 @@ registerJXG('jxg-etendue-3d', function (JXG, id, t) {
     function () { return 0.58 * Math.cos(th() * 0.5); }
   ], {
     name: 'θ', size: 0, fixed: true, highlight: false,
-    label: { offset: [2, 2], strokeColor: t.secondary, cssStyle: 'font-weight:700;font-size:14px', fixed: true }
+    label: { offset: [2, 2], strokeColor: t.secondary, cssStyle: 'font-weight:700;font-size:14px', fixed: true, highlight: false }
   });
   // Solid angle cone (half-angle alpha = 0.24 rad) & spherical patch dOmega on unit sphere
   var alpha = 0.24;
@@ -609,8 +679,21 @@ registerJXG('jxg-etendue-3d', function (JXG, id, t) {
     function () { return 1.12 * Math.cos(th()); }
   ], {
     name: '立体角 dΩ', size: 0, fixed: true, highlight: false,
-    label: { offset: [6, 0], strokeColor: t.tertiary, cssStyle: 'font-weight:700;font-size:13px', fixed: true }
+    label: { offset: [6, 0], strokeColor: t.tertiary, cssStyle: 'font-weight:700;font-size:13px', fixed: true, highlight: false }
   });
+  thInput.oninput = function () {
+    thDeg = parseFloat(thInput.value);
+    syncUI();
+    board.update();
+  };
+  function syncViewAngles() {
+    azDeg = parseFloat(azInput.value);
+    elDeg = parseFloat(elInput.value);
+    syncUI();
+    view.setView(azDeg * Math.PI / 180, elDeg * Math.PI / 180);
+  }
+  azInput.oninput = syncViewAngles;
+  elInput.oninput = syncViewAngles;
   return board;
 });
 </script>
