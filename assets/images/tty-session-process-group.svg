@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 474" width="616" height="474" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">TTY, Session, and Process Group Relationship</title>
+  <desc id="diagram-desc">Diagram showing a one-to-one relationship between a TTY and a Session containing three process groups: bash, an active process group with two cat processes, and a process group with a parent chrome process and three child chrome processes.</desc>
+
+  <defs>
+    <style>
+      .sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+    </style>
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1d1b20" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Clean white background for standalone viewing and dark-mode contrast -->
+  <rect x="0" y="0" width="616" height="474" rx="12" fill="#ffffff"/>
+
+  <!-- TTY Node -->
+  <g filter="url(#card-shadow)">
+    <rect x="20" y="205" width="100" height="64" rx="12" fill="#eaddff" stroke="#6750a4" stroke-width="1.75"/>
+    <text x="70" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#21005d">TTY</text>
+  </g>
+
+  <!-- One-to-One Bidirectional Arrow -->
+  <g>
+    <line x1="132" y1="237" x2="232" y2="237" stroke="#6750a4" stroke-width="2"/>
+    <polygon points="124,237 134,231 134,243" fill="#6750a4"/>
+    <polygon points="240,237 230,231 230,243" fill="#6750a4"/>
+    <text x="182" y="222" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#49454f">One-to-One</text>
+  </g>
+
+  <!-- Session Container -->
+  <g filter="url(#card-shadow)">
+    <rect x="242" y="16" width="354" height="442" rx="16" fill="#f7f2fa" stroke="#79747e" stroke-width="1.5"/>
+    <text x="262" y="44" class="sans" font-size="16" font-weight="700" fill="#1d1b20">Session</text>
+  </g>
+
+  <!-- Process Group 1: bash -->
+  <g>
+    <rect x="262" y="60" width="314" height="74" rx="12" fill="#ffffff" stroke="#cac4d0" stroke-width="1.5"/>
+    <text x="280" y="84" class="sans" font-size="13" font-weight="600" fill="#49454f">Process group</text>
+    <rect x="280" y="94" width="58" height="26" rx="6" fill="#f3edf7" stroke="#e6e0e9" stroke-width="1"/>
+    <text x="309" y="107" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">bash</text>
+  </g>
+
+  <!-- Process Group 2: Active process group (cat | cat) -->
+  <g>
+    <rect x="262" y="148" width="314" height="108" rx="12" fill="#f3ecff" stroke="#6750a4" stroke-width="2"/>
+    <circle cx="286" cy="167.5" r="4.5" fill="#6750a4"/>
+    <text x="298" y="172" class="sans" font-size="13.5" font-weight="700" fill="#21005d">Active process group</text>
+
+    <rect x="280" y="184" width="50" height="26" rx="6" fill="#ffffff" stroke="#d0bcff" stroke-width="1.25"/>
+    <text x="305" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">cat</text>
+
+    <rect x="280" y="216" width="50" height="26" rx="6" fill="#ffffff" stroke="#d0bcff" stroke-width="1.25"/>
+    <text x="305" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">cat</text>
+  </g>
+
+  <!-- Process Group 3: chrome process tree -->
+  <g>
+    <rect x="262" y="270" width="314" height="170" rx="12" fill="#ffffff" stroke="#cac4d0" stroke-width="1.5"/>
+    <text x="280" y="294" class="sans" font-size="13" font-weight="600" fill="#49454f">Process group</text>
+
+    <!-- Parent chrome process -->
+    <rect x="280" y="304" width="224" height="26" rx="6" fill="#f3edf7" stroke="#e6e0e9" stroke-width="1"/>
+    <text x="392" y="317" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">/opt/google/chrome/chrome</text>
+
+    <!-- Tree connectors -->
+    <path d="M 296 330 V 407 Q 296 413 302 413 H 318 M 296 349 H 318 M 296 381 H 318" fill="none" stroke="#938f99" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Child chrome processes -->
+    <rect x="318" y="336" width="224" height="26" rx="6" fill="#f3edf7" stroke="#e6e0e9" stroke-width="1"/>
+    <text x="430" y="349" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">/opt/google/chrome/chrome</text>
+
+    <rect x="318" y="368" width="224" height="26" rx="6" fill="#f3edf7" stroke="#e6e0e9" stroke-width="1"/>
+    <text x="430" y="381" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">/opt/google/chrome/chrome</text>
+
+    <rect x="318" y="400" width="224" height="26" rx="6" fill="#f3edf7" stroke="#e6e0e9" stroke-width="1"/>
+    <text x="430" y="413" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" fill="#1d1b20">/opt/google/chrome/chrome</text>
+  </g>
+</svg>

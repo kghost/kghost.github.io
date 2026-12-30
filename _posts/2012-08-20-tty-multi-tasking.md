@@ -115,27 +115,7 @@ $ cat | cat
 
 我在这个 bash session 里面启动了3个进程，一个 google-chrome，两个 cat。chrome 又继续启动了很多进程。为了方便理解画张图，理清 TTY，session 与 process group 之间的关系：
 
-```text
-              ┌─────────────────────────────────────┐
-              │ Session                             │
-┌─────┐  One  │  ┌────────────────────────────────┐ │
-│ TTY │<──on─>│  │ Process group                  │ │
-└─────┘  One  │  │   bash                         │ │
-              │  └────────────────────────────────┘ │
-              │  ┌────────────────────────────────┐ │
-              │  │ Active process group           │ │
-              │  │   cat                          │ │
-              │  │   cat                          │ │
-              │  └────────────────────────────────┘ │
-              │  ┌────────────────────────────────┐ │
-              │  │ process group                  │ │
-              │  │   /opt/google/chrome/chrome    │ │
-              │  │    \_ /opt/google/chrome/chrome│ │
-              │  │    \_ /opt/google/chrome/chrome│ │
-              │  │    \_ /opt/google/chrome/chrome│ │
-              │  └────────────────────────────────┘ │
-              └─────────────────────────────────────┘
-```
+![TTY、Session 与 Process Group 之间的关系](/assets/images/tty-session-process-group.svg)
 
 每个 TTY 对应一个 session，session 是由 login (ssh/getty/...) 程序创建的，bash 仅仅是继承了这个 session。每个 session 里面有若干个 process group，每当 bash 创建（fork）一个进程的时候，在运行程序（exec*）前，都会为这个进程创建一个新的 process group。每个 process group 中只有一个 group 处于 active 状态，由 bash 控制哪个进程处于 active 状态。每个 process group 里面有若干个进程。为什么要这样设计，且听我慢慢道来。大家是否还记得前面留下的两个悬而未决的问题：
 
