@@ -57,17 +57,52 @@ LD_LIBRARY_PATH=/usr/lib/libfakeroot LD_PRELOAD=libfakeroot-sysv.so
 ```
 libfakeroot-sysv.so导出了以下函数
 
-.test
-[format="csv",width="60%",cols="4"]
-[frame="topbot",grid="none"]
-|  |
-|  |
-|  |
-|  |
-|  |
-|  |
-|  |
-|  |
+<table>
+  <tbody>
+    <tr>
+      <td><code>getuid()</code></td>
+      <td><code>geteuid()</code></td>
+      <td><code>getgid()</code></td>
+      <td><code>getegid()</code></td>
+    </tr>
+    <tr>
+      <td><code>mknod()</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>chown()</code></td>
+      <td><code>fchown()</code></td>
+      <td><code>lchown()</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>chmod()</code></td>
+      <td><code>fchmod()</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>mkdir()</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>lstat()</code></td>
+      <td><code>fstat()</code></td>
+      <td><code>stat()</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>unlink()</code></td>
+      <td><code>remove()</code></td>
+      <td><code>rmdir()</code></td>
+      <td><code>rename()</code></td>
+    </tr>
+  </tbody>
+</table>
 
 这些函数会使用FAKEROOTKEY与faked通讯，返回虚拟的所有者与权限信息。
 
