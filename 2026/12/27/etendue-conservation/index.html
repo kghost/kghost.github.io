@@ -514,7 +514,11 @@ registerJXG('jxg-beam-compressor', function (JXG, id, t) {
 
 \[\Phi = \oint_S \int_{2\pi} L \cos\theta \, d\Omega \wedge dA\]
 
-<p>结合半球投影积分上限 \(\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi\)，单位面积接收功率的上限为：</p>
+<p>其中半球投影积分的上限为：</p>
+
+\[\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi\]
+
+<p>因此，单位面积接收功率的上限为：</p>
 
 \[\frac{\Phi}{A} \le \pi L_\odot = \sigma T_\odot^4\]
 

@@ -5,8 +5,8 @@
         <description>Yume - Zang MingJie</description>
         <link>https://blog.kghost.info</link>
         <link>https://blog.kghost.info</link>
-        <lastBuildDate>2026-12-30T23:55:05+00:00</lastBuildDate>
-        <pubDate>2026-12-30T23:55:05+00:00</pubDate>
+        <lastBuildDate>2026-12-31T00:19:06+00:00</lastBuildDate>
+        <pubDate>2026-12-31T00:19:06+00:00</pubDate>
         <ttl>1800</ttl>
 
 
@@ -189,7 +189,11 @@ registerJXG(&apos;jxg-beam-compressor&apos;, function (JXG, id, t) {
 
 \[\Phi = \oint_S \int_{2\pi} L \cos\theta \, d\Omega \wedge dA\]
 
-&lt;p&gt;结合半球投影积分上限 \(\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi\)，单位面积接收功率的上限为：&lt;/p&gt;
+&lt;p&gt;其中半球投影积分的上限为：&lt;/p&gt;
+
+\[\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi\]
+
+&lt;p&gt;因此，单位面积接收功率的上限为：&lt;/p&gt;
 
 \[\frac{\Phi}{A} \le \pi L_\odot = \sigma T_\odot^4\]
 
