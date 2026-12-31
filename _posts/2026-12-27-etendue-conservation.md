@@ -185,7 +185,11 @@ $$\frac{L_{\text{出}}}{n_{\text{出}}^2} \le \frac{L_{\text{入}}}{n_{\text{入
 
 $$\Phi = \oint_S \int_{2\pi} L \cos\theta \, d\Omega \wedge dA$$
 
-结合半球投影积分上限 $$\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi$$，单位面积接收功率的上限为：
+其中半球投影积分的上限为：
+
+$$\int_{2\pi} \cos\theta \, d\Omega = \int_0^{\pi/2}\int_0^{2\pi} \cos\theta\sin\theta \, d\theta \wedge d\phi = \pi$$
+
+因此，单位面积接收功率的上限为：
 
 $$\frac{\Phi}{A} \le \pi L_\odot = \sigma T_\odot^4$$
 
